@@ -7,14 +7,15 @@ import { type PickTarget, type ScreenPoint } from "../../scene-api";
 import { partId, partInfo } from "../wiring";
 import { loadAnalyzer } from "../anaload";
 import { extModelsOn, setExtModels } from "../../extmodels";
-import { captureTestOpts, download, recordBench, takePhoto } from "../capture";
+import { captureState, toggleCapture, type CaptureHost } from "./capturepanel";
 import { Live } from "../../ui/native";
 import { Kv, Meter, Mono, Note, Sec } from "../../ui/panel";
-import { bc, overlay } from "../chrome";
+import { actions, bc, overlay } from "../chrome";
 import { isPhone, phoneProps, setMui } from "../mobile";
 import { tn } from "./ui";
 import { AmoledCtrls, sceneBoard } from "./amoled";
 import type { BenchCtx } from "./ctx";
+import { type StepCtx } from "../types";
 import { isTutorialPart } from "../../bench3d/parts3d";
 import { tutorialControls } from "./tutorial";
 import { lessonUi } from "../lesson";
@@ -303,57 +304,8 @@ export function mountCards(b: BenchCtx) {
           ? t("External models: servo, USB-C port and buzzer use KiCad / Adafruit 3D models (credits on the third-party licenses page)")
           : t("External models off: everything is back to procedural models"),
       );
-    } else if (id === "photo") {
-      // Photo (P2-10): a 2× still of the current bench view
-      void takePhoto(
-        c.session.bench.capture(),
-        `${c.work.id}-bench`,
-        t("{title} · Bench", { title: t(c.work.title) }),
-        captureTestOpts().photo,
-      )
-        .then((r) => {
-          download(r.blob, r.name);
-          c.shell.toast(t("Downloaded {name} ({w}×{h})", { name: r.name, w: r.width, h: r.height }));
-        })
-        .catch((e) => c.shell.toast(t("Photo failed: {err}", { err: String(e) })));
-    } else if (id === "rec") {
-      if (b.benchRec) return b.benchRec.stop();
-      try {
-        // W-01 engine with the old button's behaviour (follow camera, 10 s); W-02 replaces this with the capture panel
-        const r = recordBench(c.session.bench.capture(), {
-          slug: `${c.work.id}-bench`,
-          caption: t("{title} · Bench", { title: t(c.work.title) }),
-          audio: c.session.audio.recordStream(),
-          ...captureTestOpts().video,
-        });
-        const max = r.seconds;
-        b.benchRec = r;
-        setRecLabel(t("Stop {n}/{max} s", { n: 0, max }));
-        const tick = setInterval(
-          () =>
-            b.benchRec === r &&
-            setRecLabel(t("Stop {n}/{max} s", { n: Math.min(max, r.elapsed()).toFixed(0), max })),
-          500,
-        );
-        void r.done
-          .then((v) => {
-            download(v.blob, v.name);
-            b.ctx?.shell.toast(
-              v.audio
-                ? t("Downloaded {name} ({kb} KB, with sound)", { name: v.name, kb: (v.bytes / 1024).toFixed(0) })
-                : t("Downloaded {name} ({kb} KB)", { name: v.name, kb: (v.bytes / 1024).toFixed(0) }),
-            );
-          })
-          .catch((e) => b.ctx?.shell.toast(t("Recording failed: {err}", { err: String(e) })))
-          .finally(() => {
-            clearInterval(tick);
-            if (b.benchRec === r) b.benchRec = null;
-            setRecLabel(t("Record"));
-          });
-      } catch (e) {
-        c.shell.toast(t("Recording failed: {err}", { err: String(e) }));
-      }
-    } else if (id === "more") {
+    } else if (id === "capture") toggleCapture(captureHost(c));
+    else if (id === "more") {
       b.beginnerMore = !b.beginnerMore;
       b.setToolGroups(c);
     } else if (id === "fit") c.session.bench.view?.("fit");
@@ -404,12 +356,41 @@ export function mountCards(b: BenchCtx) {
           w: "wire",
           m: "meter",
           r: "ruler",
+          c: "capture",
         } as Record<string, string>
       )[k];
+      // Held C auto-repeats keydown, which would flicker the capture panel open / shut
+      if (tool === "capture" && e.repeat) return;
       if (tool) onTool(tool);
     });
   }
-  const setRecLabel = (s: string) => b.toolbarRef?.setLabel("rec", s);
+  /** One host per bench context: the capture panel reads the live scene, sound state and toolbar button through it. */
+  let host: CaptureHost | null = null;
+  let hostCtx: StepCtx | null = null;
+  function captureHost(c: StepCtx): CaptureHost {
+    if (host && hostCtx === c) return host;
+    hostCtx = c;
+    host = {
+      capturable: () => c.session.bench.capture(),
+      slug: `${c.work.id}-bench`,
+      caption: t("{title} · Bench", { title: t(c.work.title) }),
+      sound: () => bc.get().sound,
+      audio: () => c.session.audio.recordStream(),
+      anchor: () => document.querySelector<HTMLElement>('[data-tool="capture"]'),
+      active: () => c.store.get().step === "bench",
+      shareCard: actions.shareCard ? () => actions.shareCard?.() : undefined,
+      toast: (m) => c.shell.toast(m),
+      onChange: () => {
+        const s = captureState();
+        if (b.benchRec !== s.rec) {
+          b.benchRec = s.rec;
+          b.setToolGroups(c);
+        }
+        b.toolbarRef?.setLabel("capture", s.rec ? t("Stop recording") : t("Capture"));
+      },
+    };
+    return host;
+  }
 
   b.cardContent = cardContent;
   b.closeCard = closeCard;

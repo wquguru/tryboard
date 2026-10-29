@@ -8,6 +8,7 @@ import { passedCount } from "./progress";
 import type { BenchCtx } from "./ctx";
 import { lessonUi } from "../lesson";
 import { viewTools } from "../schematic/view";
+import { captureState } from "./capturepanel";
 
 export function mountVerdict(b: BenchCtx) {
   function syncChrome() {
@@ -98,8 +99,15 @@ export function mountVerdict(b: BenchCtx) {
       {
         id: "media",
         tools: [
-          { id: "photo", label: t("Photo") },
-          { id: "rec", label: b.benchRec ? t("Stop recording") : t("Record"), on: () => !!b.benchRec },
+          {
+            id: "capture",
+            label: b.benchRec ? t("Stop recording") : t("Capture"),
+            key: "C",
+            icon: "camera",
+            iconDesk: true,
+            on: () => !!b.benchRec,
+            pressed: () => !!b.benchRec || captureState().open,
+          },
         ],
       },
       {

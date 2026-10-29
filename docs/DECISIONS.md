@@ -2107,3 +2107,8 @@
 - 决定：录像合成用 `onFrame` 在 PRIO.render + 0.5 同一任务里 drawImage（WebGL 画布 alpha:false、不保留绘制缓冲，跨任务读到的是空帧），本帧没渲染过就自己补一次 render；环绕相机在 PRIO.sim 动，先于渲染；结束 / 停止 / 出错都还原相机与 controls。录像期间临时提高 pixelRatio，保证 cover 裁切后不低于输出尺寸。透明背景用黑底、白底各渲一次求差抠图，不把 7 个渲染器改成 alpha:true。说明行遇到右下水印先缩字（最小 10×scale）再省略号。成品页录像也走 recordBench。旧按钮保持「跟随、10 s、水印右下」默认，选项 UI 留给 W-02（测试用 `__tbCaptureOpts` 钩子）。JetBrains Mono 没打包，画布回落到系统等宽字体。4K 照片水印按输出倍率放大（3840 长边约 ×5.45），照规格字面实现。
 - 理由：同任务拷贝最稳，不必改各 3D 场景的渲染循环；抠图只影响透明照片这一条路径。
 - 备选：renderer 的 afterRender 钩子（各场景实现不一）；preserveDrawingBuffer（全局降性能）；alpha:true（影响所有场景的合成与后期）。
+
+## 2026-10-28 W-02 拍摄界面细节
+- 决定：webtest 通过 `data-cap` 属性点浮层和结果框（media.mjs 每次显式设好全部选项），`captureTestOpts` 只留给成品步骤（W-03 再换）；录像容器沿用 webm 优先，输出行显示实际格式（WebM / MP4）；声音开关在作品有声音时才出现，当前静音时附提示；点浮层外不关闭（只 ✕ / Esc / 再按 C），免得调视角时误关；体积估算 PNG 按 0.6 B/像素、视频按 0.5 MB/s；工具条「Capture」译名改为 拍摄 / 撮影 / 촬영；按键自动重复（e.repeat）的 C / P / R 忽略；矮窗口浮层限高内部滚动。W-01 说明行压在胶囊下的问题未能复现，加了重新测量循环和字体预加载，并在 capture.test.ts 加回归用例。
+- 理由：data-cap 走真实 UI 路径，测试和用户操作一致；webm 在 Chromium MediaRecorder 最稳；外点关闭与在 3D 里拖视角冲突；agent-browser 走查时出现过上百次重复 c 键把浮层反复开关。
+- 备选：继续用 captureTestOpts 绕过界面（测不到浮层）；强制 MP4（Chromium 支持不一）；点外部关闭（拖视角时误关）。

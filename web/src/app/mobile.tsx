@@ -296,13 +296,13 @@ const SECTION_TITLE: Record<string, string> = {
 };
 const BENCH_SECTIONS: { id: string; from: string[]; order: string[] }[] = [
   { id: "act", from: ["act"], order: ["button", "heat", "sound"] },
-  { id: "media", from: ["media"], order: ["photo", "rec"] },
+  { id: "media", from: ["media"], order: ["capture"] },
   { id: "view", from: ["view", "nav", "look", "measure"], order: ["schematic", "orbit", "ext", "ruler"] },
 ];
 const BENCH_ICON: Record<string, string> = {
   button: "boot",
   heat: "flame",
-  photo: "camera",
+  capture: "camera",
   orbit: "orbit",
   ext: "cube",
   ruler: "ruler",
@@ -443,7 +443,7 @@ export function PhoneToolbar({
   };
   const tile = (tool: Tool) => {
     const boot = tool.id === "button";
-    const icon = tool.icon ?? (tool.id === "rec" ? (tool.on?.() ? "stop" : "record") : BENCH_ICON[tool.id]);
+    const icon = tool.id === "capture" && tool.on?.() ? "stop" : (tool.icon ?? BENCH_ICON[tool.id]);
     return (
       <button
         key={tool.id}

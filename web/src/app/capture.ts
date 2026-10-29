@@ -8,7 +8,7 @@ import { onFrame, PRIO } from '../ui/frame';
 import {
   captionLayout,
   captionMaxW,
-  fitFont,
+  fitCaption,
   coverCrop,
   LOGO_AMBER,
   matte,
@@ -31,7 +31,7 @@ export type { Orientation, PhotoRes, Side } from './capturelayout';
 
 const captionFont = (px: number) => `500 ${px}px ${PAGE_SANS}`;
 const wmFont = (px: number) => `500 ${px}px ${WATERMARK_FONT}`;
-const captionText = (caption: string) => t('TryBoard · {caption} · Illustrative look, not an official Espressif model', { caption });
+export const captionText = (caption: string) => t('TryBoard · {caption} · Illustrative look, not an official Espressif model', { caption });
 
 /** Orbit-controls surface recording needs (structural, so this file doesn't import OrbitControls). */
 export interface CaptureControls {
@@ -135,14 +135,26 @@ const LOGO_DOTS: [number, number][] = [
   [20, 20], [32, 20], [20, 32], [32, 32], [44, 32], [20, 44], [32, 44], [44, 44],
 ];
 let wmTextW1 = 0;
+/** Watermark text width at 1×; cached only once JetBrains Mono is in, so a fallback-font width never sticks for the session. */
+function wmTextW(g: CanvasRenderingContext2D) {
+  if (wmTextW1) return wmTextW1;
+  g.save();
+  g.font = wmFont(12);
+  const w = g.measureText(WATERMARK).width;
+  g.restore();
+  if (document.fonts?.check(wmFont(12), WATERMARK) !== false) wmTextW1 = w;
+  return w;
+}
+
+/** Load the caption and watermark fonts before drawing: canvas text never triggers the font slices itself (R-17). */
+export async function preloadCaptureFonts(caption: string) {
+  await Promise.all([document.fonts?.load(captionFont(13), captionText(caption)), document.fonts?.load(wmFont(12), WATERMARK)]).catch(() => {});
+}
 
 /** Watermark pill: logo (same geometry as web/src/ui/logo.tsx) + mono repo path. Returns the layout for tests. */
 export function drawWatermark(g: CanvasRenderingContext2D, outW: number, outH: number, scale: number, side: Side, theme: Theme = currentTheme()) {
   g.save();
-  g.font = wmFont(12);
-  // Measure once at 1× (cached), so video frames don't re-measure.
-  wmTextW1 ||= g.measureText(WATERMARK).width;
-  const L = watermarkLayout(outW, outH, scale, side, theme, wmTextW1 * scale);
+  const L = watermarkLayout(outW, outH, scale, side, theme, wmTextW(g) * scale);
   g.fillStyle = L.colors.bg;
   roundRect(g, L.x, L.y, L.w, L.h, L.radius);
   g.fill();
@@ -173,28 +185,19 @@ export function drawWatermark(g: CanvasRenderingContext2D, outW: number, outH: n
 function drawCaption(g: CanvasRenderingContext2D, outW: number, outH: number, scale: number, caption: string, theme: Theme, pillX: number | null) {
   const L = captionLayout(outW, outH, scale, theme);
   const maxW = captionMaxW(outW, scale, pillX);
-  let text = captionText(caption);
   g.save();
-  g.font = captionFont(L.fontPx);
-  const fit = fitFont(L.fontPx, g.measureText(text).width, maxW, Math.round(10 * scale));
+  const measure = (s: string, px: number) => ((g.font = captionFont(px)), g.measureText(s).width);
+  const fit = fitCaption(measure, captionText(caption), L.fontPx, maxW, Math.round(10 * scale));
   g.font = captionFont(fit.px);
-  if (fit.clip) {
-    while (text.length > 1 && g.measureText(text + '…').width > maxW) text = text.slice(0, -1);
-    text = text.trimEnd() + '…';
-  }
   g.fillStyle = L.color;
   g.textBaseline = 'bottom';
-  g.fillText(text, L.x, L.y);
+  g.fillText(fit.text, L.x, L.y);
   g.restore();
 }
 
 /** Caption + watermark, sharing the pill position so they never overlap. */
 function drawOverlays(g: CanvasRenderingContext2D, outW: number, outH: number, scale: number, caption: string, wm: { on: boolean; side: Side }, theme: Theme = currentTheme()) {
-  g.save();
-  g.font = wmFont(12);
-  wmTextW1 ||= g.measureText(WATERMARK).width;
-  g.restore();
-  const pill = wm.on ? watermarkLayout(outW, outH, scale, wm.side, theme, wmTextW1 * scale) : null;
+  const pill = wm.on ? watermarkLayout(outW, outH, scale, wm.side, theme, wmTextW(g) * scale) : null;
   if (caption) drawCaption(g, outW, outH, scale, caption, theme, pill && wm.side === 'right' ? pill.x : null);
   return wm.on ? drawWatermark(g, outW, outH, scale, wm.side, theme) : null;
 }
@@ -332,9 +335,7 @@ export interface PhotoOpts {
 
 /** Bench / product photo as a PNG Blob; the caller decides whether to download() it. */
 export async function takePhoto(c: Capturable, slug: string, caption: string, opts: PhotoOpts = {}): Promise<PhotoResult> {
-  // Font slices load only once rendered text needs them (R-17); a canvas never triggers that, so fetch them first.
-  await document.fonts?.load(captionFont(13), captionText(caption)).catch(() => {});
-  await document.fonts?.load(wmFont(12), WATERMARK).catch(() => {});
+  await preloadCaptureFonts(caption);
   const watermark = { on: opts.watermark?.on ?? true, side: opts.watermark?.side ?? 'right' };
   const scale = opts.scale ?? STILL_SCALE;
   const bg = opts.bg ?? 'gradient';
@@ -526,7 +527,7 @@ export function recordBench(c: Capturable, o: BenchRecordOpts): BenchRecording {
   };
 }
 
-/** Test-only overrides (`globalThis.__tbCaptureOpts = { photo: {...}, video: {...} }`) until W-02 ships the capture panel. */
+/** Test-only overrides (`globalThis.__tbCaptureOpts`): the product step still reads them; the bench panel (W-02) is driven through its UI. */
 export function captureTestOpts(): { photo?: PhotoOpts; video?: Partial<BenchRecordOpts> } {
   return (globalThis as { __tbCaptureOpts?: { photo?: PhotoOpts; video?: Partial<BenchRecordOpts> } }).__tbCaptureOpts ?? {};
 }

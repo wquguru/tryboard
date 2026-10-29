@@ -191,7 +191,7 @@ report('More: no state text in the 3D models row', await page.$eval('#moreTools 
 // Toasts still sit over bottom drawers until U-26 lands, so let one fade before tapping drawer rows
 const toastGone = () => waitFor(page, () => document.querySelector('#toast')?.hidden !== false, null, 8000);
 await toastGone();
-for (const id of ['button', 'heat', 'photo', 'rec', 'ext', 'ruler']) report(`More: ${id} tappable`, (await tappable(`#moreTools [data-tool="${id}"]`)) === 'ok', await tappable(`#moreTools [data-tool="${id}"]`));
+for (const id of ['button', 'heat', 'capture', 'ext', 'ruler']) report(`More: ${id} tappable`, (await tappable(`#moreTools [data-tool="${id}"]`)) === 'ok', await tappable(`#moreTools [data-tool="${id}"]`));
 const soundState = () => page.$eval('#moreTools [data-tool="sound"] [data-state]', (e) => e.dataset.state).catch(() => 'missing');
 report('More: sound toggle tappable', (await tappable('#moreTools [data-tool="sound"]')) === 'ok', await tappable('#moreTools [data-tool="sound"]'));
 const s0 = await soundState();

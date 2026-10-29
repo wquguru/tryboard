@@ -6,6 +6,7 @@ import { cn } from '../ui/cn';
 import { commit, useStore } from './react';
 import { createStore } from './store';
 import { PhoneToolbar, usePhone } from './mobile';
+import { Icon } from './icons';
 
 export interface Tool {
   id: string;
@@ -21,6 +22,10 @@ export interface Tool {
   kind?: 'switch' | 'tag';
   offTag?: string;
   phoneLabel?: string;
+  /** Also show `icon` before the label on desktop (capture button, DESIGN_V2 §12) */
+  iconDesk?: boolean;
+  /** Pressed state read at render, for tools that open a panel */
+  pressed?: () => boolean;
 }
 export interface ToolGroup {
   id: string;
@@ -96,7 +101,7 @@ export function createToolbar(): Toolbar & { View: (p: { step: string }) => Reac
                   type="button"
                   data-tool={tool.id}
                   data-key={tool.key}
-                  aria-pressed={tool.kind === 'switch' && tool.on ? tool.on() : tool.id === active}
+                  aria-pressed={tool.pressed ? tool.pressed() : tool.kind === 'switch' && tool.on ? tool.on() : tool.id === active}
                   title={toolTitle(tool)}
                   onClick={() => cbs.forEach((f) => f(tool.id))}
                   className={cn(
@@ -107,6 +112,7 @@ export function createToolbar(): Toolbar & { View: (p: { step: string }) => Reac
                     tool.primary && 'primary bg-accent-strong px-3.5 font-medium text-on-accent hover:bg-accent-strong',
                   )}
                 >
+                  {tool.iconDesk && tool.icon && <Icon n={tool.icon} size={14} className="mr-1 inline-block align-[-2px]" />}
                   {labels[tool.id] ?? tool.label}
                 </button>
               ))}

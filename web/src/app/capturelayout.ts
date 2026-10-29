@@ -87,6 +87,16 @@ export function fitFont(fontPx: number, textW: number, maxW: number, minPx: numb
   return { px, clip: (textW * px) / fontPx > maxW };
 }
 
+/** Caption size and text that really fit: fitFont's guess, then re-measured, since glyph widths don't scale exactly with px. */
+export function fitCaption(measure: (text: string, px: number) => number, text: string, fontPx: number, maxW: number, minPx: number): { px: number; text: string } {
+  let px = fitFont(fontPx, measure(text, fontPx), maxW, minPx).px;
+  while (px > minPx && measure(text, px) > maxW) px--;
+  if (measure(text, px) <= maxW) return { px, text };
+  let s = text;
+  while (s.length > 1 && measure(s + '…', px) > maxW) s = s.slice(0, -1);
+  return { px, text: s.trimEnd() + '…' };
+}
+
 export type PhotoRes = 1 | 2 | '4k';
 /** Longest edge for the 4K option. */
 export const UHD_LONG = 3840;
@@ -124,6 +134,15 @@ export function recordPixelRatio(cssW: number, cssH: number, dstW: number, dstH:
   const limit = Math.min(cap, (maxTex || 4096) / Math.max(cssW, cssH));
   return Math.max(pr0, Math.min(need, limit));
 }
+
+/** Rough file sizes for the panel's output line: PNG ≈ 0.6 B/px (measured 0.5–0.9), recorder ≈ 0.5 MB/s at 1080p. */
+export const estPhotoBytes = (w: number, h: number) => w * h * 0.6;
+export const estVideoBytes = (seconds: number) => seconds * 500_000;
+/** "3", "0.4": whole MB above 1, one decimal below. */
+export const fmtMB = (bytes: number) => {
+  const mb = bytes / 1e6;
+  return mb >= 1 ? String(Math.round(mb)) : String(Math.max(0.1, Math.round(mb * 10) / 10));
+};
 
 /** Orbit: azimuth offset after `elapsed` of a `seconds`-long clip (one full turn, clamped). */
 export const orbitAngle = (elapsed: number, seconds: number) => 2 * Math.PI * Math.min(1, Math.max(0, elapsed / Math.max(seconds, 1e-3)));

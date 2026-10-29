@@ -18,6 +18,8 @@ const KEYS: [string, string][] = [
   ["W", t("Rewire: click a wire, then the new pin")],
   ["M", t("Multimeter: click a pin to measure voltage to ground")],
   ["R", t("Ruler")],
+  ["C", t("Capture: photo or video of the bench")],
+  ["P / R", t("In the capture panel: take the photo / start recording")],
   ["F", t("Fit the selection")],
   ["Esc", t("Exit the current tool / close popups")],
   ["?", t("Open this sheet")],

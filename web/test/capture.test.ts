@@ -1,7 +1,7 @@
 // W-01 capture layout: watermark pill / caption sizes per output scale, sides, themes, 1080p frames and cover crop.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { captionLayout, captionMaxW, coverCrop, fitFont, matte, orbitAngle, photoOutScale, recordPixelRatio, videoSize, WATERMARK, WATERMARK_TEXT_W1, watermarkLayout } from '../src/app/capturelayout.ts';
+import { captionLayout, captionMaxW, coverCrop, estPhotoBytes, estVideoBytes, fitCaption, fitFont, fmtMB, matte, orbitAngle, photoOutScale, recordPixelRatio, videoSize, WATERMARK, WATERMARK_TEXT_W1, watermarkLayout } from '../src/app/capturelayout.ts';
 
 const near = (a: number, b: number, eps = 1e-6) => assert.ok(Math.abs(a - b) < eps, `${a} ≉ ${b}`);
 
@@ -135,4 +135,31 @@ test('difference matte recovers alpha and colour', () => {
   assert.equal(out[7], 0);
   assert.ok(Math.abs(out[11] - 128) <= 1);
   assert.ok(out[10] >= 254);
+});
+
+test('caption right edge stays 8 px (× scale) left of a bottom-right pill, even when widths are not proportional', () => {
+  // W-01 defect: 2× photo 1408 wide; the caption ran under the pill. Widths here grow faster than px (hinting, rounding).
+  const s = 2, W = 1408, H = 1088;
+  const pill = watermarkLayout(W, H, s, 'right', 'light', 115 * s);
+  const cap = captionLayout(W, H, s, 'light');
+  const maxW = captionMaxW(W, s, pill.x);
+  const text = 'TryBoard · Desk weather station · Bench · Illustrative look, not an official Espressif model';
+  const measures = [
+    (t: string, px: number) => (t.length * px * 1142) / (text.length * 26),
+    (t: string, px: number) => t.length * Math.ceil(px * 0.47) + (26 - px) * 4,
+    (t: string, px: number) => t.length * px * 0.9,
+  ];
+  for (const m of measures) {
+    const fit = fitCaption(m, text, cap.fontPx, maxW, Math.round(10 * s));
+    assert.ok(fit.px >= 20 && fit.px <= 26, `px ${fit.px}`);
+    assert.ok(cap.x + m(fit.text, fit.px) <= pill.x - 8 * s, `right ${cap.x + m(fit.text, fit.px)} > ${pill.x - 8 * s}`);
+  }
+  // Fits as is: unchanged
+  assert.deepEqual(fitCaption((t, px) => t.length * px * 0.3, 'short', 26, maxW, 20), { px: 26, text: 'short' });
+});
+
+test('panel size estimates: PNG by pixels, video by seconds', () => {
+  assert.equal(fmtMB(estPhotoBytes(2784, 1496)), '2');
+  assert.equal(fmtMB(estVideoBytes(10)), '5');
+  assert.equal(fmtMB(300_000), '0.3');
 });

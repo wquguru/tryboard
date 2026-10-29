@@ -8,7 +8,7 @@ import { PinTrace } from "../pinscope";
 import { type Level } from "../../checks";
 import { type Tool } from "../toolbar";
 import { type Selection, type StepCtx, type WorkDef } from "../types";
-import { type Recording } from "../capture";
+import { type BenchRecording } from "../capture";
 import { type AnalogControl, type Example } from "../examples";
 import { type PlaceDef } from "../place";
 
@@ -39,7 +39,7 @@ export interface BenchState {
   /** Direct placement (P2-16): wire pin by pin after dropping; enters the scene/sim only once fully wired. */
   placing: { def: PlaceDef; cur: number; got: Record<string, string>; skipped: Set<string> } | null;
   /** The 10-second bench recording in progress (P2-10). */
-  benchRec: Recording | null;
+  benchRec: BenchRecording | null;
   toolbarRef: StepCtx["shell"]["toolbar"] | null;
   /** Beginner toolbar unfolded with "More tools" (H-01). */
   beginnerMore: boolean;

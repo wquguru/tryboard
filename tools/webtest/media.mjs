@@ -91,9 +91,30 @@ async function open(url) {
 }
 const tool = (page, id) => page.click(`button[data-tool="${id}"]`);
 
-async function photo(page, label, canvasSel) {
+/** W-02 bench capture panel: open it, set every option explicitly (choices persist in localStorage), shoot. */
+async function cap(page, o) {
+  if (!(await page.$('#capturePanel'))) await tool(page, 'capture');
+  await page.waitForSelector('#capturePanel', { timeout: 5000 });
+  await page.click(`[data-cap="tab-${o.tab}"]`);
+  const opts = o.tab === 'photo' ? [`res-${o.res ?? 2}`, `bg-${o.bg ?? 'gradient'}`] : [`sec-${o.seconds ?? 10}`, `cam-${o.camera ?? 'follow'}`];
+  for (const id of opts) await page.click(`[data-cap="${id}"]`);
+  const wm = o.wm ?? true;
+  if ((await page.$eval('[data-cap="wm"]', (e) => e.getAttribute('aria-checked') === 'true')) !== wm) await page.click('[data-cap="wm"]');
+  if (wm) await page.click('[data-cap="side-right"]');
+  await page.click('[data-cap="shoot"]');
+}
+/** Result dialog: download the shot, then close it. */
+async function saveResult(page, ms) {
+  await page.waitForSelector('[data-cap="download"]', { timeout: ms });
+  await page.click('[data-cap="download"]');
+  await page.click('[data-cap="result-close"]');
+  await page.waitForSelector('#captureResult', { hidden: true, timeout: 5000 });
+}
+
+async function photo(page, label, canvasSel, o = {}) {
   const before = new Set(fs.readdirSync(dlDir));
-  await tool(page, label === 'Bench' ? 'photo' : 'p-photo');
+  if (label === 'Bench') await cap(page, { tab: 'photo', ...o }).then(() => saveResult(page, 30000));
+  else await tool(page, 'p-photo');
   const f = await newFile('.png', before);
   const b = f ? fs.readFileSync(f) : Buffer.alloc(0);
   const sz = pngSize(b);
@@ -127,7 +148,8 @@ async function wmPixels(page, file, rect) {
 async function record(page, label, canvasSel, withSound) {
   const before = new Set(fs.readdirSync(dlDir));
   const t0 = Date.now();
-  await tool(page, label === 'Bench' ? 'rec' : 'p-rec');
+  if (label === 'Bench') await cap(page, { tab: 'video', seconds: 10, camera: 'follow' }).then(() => saveResult(page, 25000));
+  else await tool(page, 'p-rec');
   const f = await newFile('.webm', before, 25000);
   const secs = (Date.now() - t0) / 1000;
   const b = f ? fs.readFileSync(f) : Buffer.alloc(0);
@@ -160,7 +182,7 @@ async function record(page, label, canvasSel, withSound) {
 // ---- 2. Bench: photo + 10 s recording (sound off: video track only)
 {
   const page = await open('/app?work=weather#bench');
-  const ok = await waitFor(page, () => !!document.querySelector('.stage canvas, #stage canvas, canvas') && !!document.querySelector('button[data-tool="photo"]'), null, 40000);
+  const ok = await waitFor(page, () => !!document.querySelector('.stage canvas, #stage canvas, canvas') && !!document.querySelector('button[data-tool="capture"]'), null, 40000);
   report('Bench opens', ok);
   await sleep(1500);
   const sel = await page.evaluate(() => {
@@ -168,31 +190,30 @@ async function record(page, label, canvasSel, withSound) {
     c.setAttribute('data-main', '1');
     return 'canvas[data-main="1"]';
   });
-  // W-01 watermark: pill pixels differ from the backdrop when on; the same spot is backdrop when off (test hook)
+  // W-01 watermark: pill pixels differ from the backdrop when on; the same spot is backdrop when off (panel switch)
   const on = await photo(page, 'Bench', sel);
   const rect = on.meta?.watermark?.rect && { ...on.meta.watermark.rect, logo: on.meta.watermark.logo };
   const pxOn = on.f && rect ? await wmPixels(page, on.f, rect) : null;
   report('Bench: watermark pill bottom right (logo blue, pill far from backdrop)', !!pxOn && on.meta.watermark.on && on.meta.watermark.side === 'right' && pxOn.logoBlue > 0.4 && pxOn.pill > 0.12,
     JSON.stringify({ rect: rect && [rect.x, rect.y, rect.w, rect.h].map(Math.round), ...pxOn }));
-  await page.evaluate(() => (globalThis.__tbCaptureOpts = { photo: { watermark: { on: false } } }));
-  const off = await photo(page, 'Bench', sel);
+  const off = await photo(page, 'Bench', sel, { wm: false });
   const pxOff = off.f && rect ? await wmPixels(page, off.f, rect) : null;
   report('Bench: watermark off leaves the same spot as backdrop', !!pxOff && off.meta?.watermark?.on === false && !off.meta?.watermark?.rect && pxOff.logoBlue < 0.02 && pxOff.pill < 0.03, JSON.stringify(pxOff));
   // Transparent background (difference matte): the top-left corner is backdrop, so alpha 0; watermark still drawn
-  await page.evaluate(() => (globalThis.__tbCaptureOpts = { photo: { bg: 'transparent' } }));
-  const tr = await photo(page, 'Bench', sel);
+  const tr = await photo(page, 'Bench', sel, { bg: 'transparent' });
   const pxTr = tr.f && rect ? await wmPixels(page, tr.f, rect) : null;
   report('Bench: transparent PNG has alpha 0 in the corner, watermark kept', !!pxTr && tr.meta?.bg === 'transparent' && pxTr.alpha0 === 0 && pxTr.logoBlue > 0.4, JSON.stringify(pxTr));
-  await page.evaluate(() => delete globalThis.__tbCaptureOpts);
   await record(page, 'Bench', sel, false);
   // 5 s orbit: input locked while recording, camera and controls restored afterwards
   const cam = () => page.evaluate(() => { const d = globalThis.__tbApp.session.bench._debug; return { p: d.camera.position.toArray(), t: d.controls.target.toArray(), en: d.controls.enabled }; });
   const c0 = await cam();
-  await page.evaluate(() => (globalThis.__tbCaptureOpts = { video: { seconds: 5, camera: 'orbit' } }));
   const before = new Set(fs.readdirSync(dlDir));
-  await tool(page, 'rec');
+  await cap(page, { tab: 'video', seconds: 5, camera: 'orbit' });
   await sleep(2500);
   const cMid = await cam();
+  const frame = await page.evaluate(() => { const f = document.querySelector('[data-cap="frame"]'); const b = document.querySelector('[data-cap="recbar"]'); return { rec: f?.dataset.recording === '1', bar: !!b }; });
+  report('Bench: recording shows the red frame and the timer bar', frame.rec && frame.bar, JSON.stringify(frame));
+  await saveResult(page, 15000);
   const fo = await newFile('.webm', before, 15000);
   await sleep(300);
   const c1 = await cam();
@@ -202,7 +223,6 @@ async function record(page, label, canvasSel, withSound) {
   report('Bench: 5 s orbit video (1920×1080, locked input, camera turns at the same distance, restored after)',
     !!fo && vm?.camera === 'orbit' && vm?.width === 1920 && vm?.seconds > 4.5 && vm?.seconds < 6 && cMid.en === false && dist(cMid.p, c0.p) > r0 * 0.3 && Math.abs(rMid - r0) < r0 * 0.02 && dist(c1.p, c0.p) < 1e-3 && dist(c1.t, c0.t) < 1e-6 && c1.en === c0.en,
     `${fo ? path.basename(fo) : 'no file'} ${vm?.seconds?.toFixed(2)} s mid moved ${dist(cMid.p, c0.p).toFixed(1)} r ${r0.toFixed(1)}→${rMid.toFixed(1)} restored ${dist(c1.p, c0.p).toExponential(1)}`);
-  await page.evaluate(() => delete globalThis.__tbCaptureOpts);
   await page.close();
 }
 
