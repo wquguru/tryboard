@@ -101,7 +101,27 @@ async function photo(page, label, canvasSel) {
   const meta = await page.evaluate(() => globalThis.__tbCapture?.photo);
   const want = css.map((v) => v * 2);
   report(`${label}: photo downloads PNG ${want.join('×')} (canvas ${css.join('×')} × 2)`, !!f && b.length > 20_000 && !!sz && Math.abs(sz[0] - want[0]) <= 1 && Math.abs(sz[1] - want[1]) <= 1 && meta?.width === sz[0] && meta?.bytes === b.length, `${f ? path.basename(f) : 'no file'} ${b.length} B ${sz?.join('×')} render ${meta?.renderW}×${meta?.renderH}`);
-  return f;
+  return { f, meta };
+}
+
+/** Decode the PNG in the page and compare the watermark pill / logo with the backdrop strip just above the pill. */
+async function wmPixels(page, file, rect) {
+  const b64 = fs.readFileSync(file).toString('base64');
+  return page.evaluate(async (b64, r) => {
+    const bmp = await createImageBitmap(await (await fetch('data:image/png;base64,' + b64)).blob());
+    const cv = new OffscreenCanvas(bmp.width, bmp.height);
+    const g = cv.getContext('2d');
+    g.drawImage(bmp, 0, 0);
+    const box = (x, y, w, h) => g.getImageData(Math.round(x), Math.round(y), Math.max(1, Math.round(w)), Math.max(1, Math.round(h))).data;
+    const ref = box(r.x, r.y - r.h * 0.9, r.w, r.h * 0.6);
+    const med = [0, 1, 2].map((c) => { const v = []; for (let i = c; i < ref.length; i += 4) v.push(ref[i]); v.sort((a, b) => a - b); return v[v.length >> 1]; });
+    // Share of pixels more than 48 levels from the backdrop median on any channel; blue share = logo square
+    const far = (d) => { let n = 0; for (let i = 0; i < d.length; i += 4) if (Math.max(Math.abs(d[i] - med[0]), Math.abs(d[i + 1] - med[1]), Math.abs(d[i + 2] - med[2])) > 48) n++; return +(n / (d.length / 4)).toFixed(3); };
+    const blue = (d) => { let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 128 && d[i + 2] - d[i] > 80) n++; return +(n / (d.length / 4)).toFixed(3); };
+    const pill = box(r.x, r.y, r.w, r.h);
+    const logo = box(r.logo.x, r.logo.y, r.logo.w, r.logo.h);
+    return { med, pill: far(pill), logo: far(logo), logoBlue: blue(logo), alpha0: box(0, 0, 4, 4)[3] };
+  }, b64, rect);
 }
 
 async function record(page, label, canvasSel, withSound) {
@@ -112,11 +132,12 @@ async function record(page, label, canvasSel, withSound) {
   const secs = (Date.now() - t0) / 1000;
   const b = f ? fs.readFileSync(f) : Buffer.alloc(0);
   const info = b.length ? webmInfo(b) : {};
-  const px = await page.$eval(canvasSel, (c) => [c.width, c.height]);
+  // W-01: frames are cover-cropped into a fixed 1920×1080 2D canvas (was the WebGL canvas size)
+  const px = [1920, 1080];
   const meta = await page.evaluate(() => globalThis.__tbCapture?.video);
   report(
-    `${label}: 10 s recording downloads webm (${px.join('×')}${withSound ? ', with sound' : ''})`,
-    !!f && b.length > 50_000 && info.ebml && info.vp && info.w === px[0] && info.h === px[1] && secs > 9.5 && secs < 20 && meta?.seconds > 9.5 && meta?.seconds < 11 && meta?.bytes === b.length && (!withSound || (info.opus && meta?.audio)),
+    `${label}: 10 s recording downloads webm (${px.join('×')}, watermark on${withSound ? ', with sound' : ''})`,
+    !!f && b.length > 50_000 && info.ebml && info.vp && info.w === px[0] && info.h === px[1] && secs > 9.5 && secs < 20 && meta?.seconds > 9.5 && meta?.seconds < 11 && meta?.bytes === b.length && meta?.width === 1920 && meta?.height === 1080 && meta?.watermark?.on === true && (!withSound || (info.opus && meta?.audio)),
     `${f ? path.basename(f) : 'no file'} ${b.length} B ${info.w}×${info.h} vp=${info.vp} opus=${info.opus} recorded ${meta?.seconds?.toFixed(2)} s`,
   );
 }
@@ -147,8 +168,41 @@ async function record(page, label, canvasSel, withSound) {
     c.setAttribute('data-main', '1');
     return 'canvas[data-main="1"]';
   });
-  await photo(page, 'Bench', sel);
+  // W-01 watermark: pill pixels differ from the backdrop when on; the same spot is backdrop when off (test hook)
+  const on = await photo(page, 'Bench', sel);
+  const rect = on.meta?.watermark?.rect && { ...on.meta.watermark.rect, logo: on.meta.watermark.logo };
+  const pxOn = on.f && rect ? await wmPixels(page, on.f, rect) : null;
+  report('Bench: watermark pill bottom right (logo blue, pill far from backdrop)', !!pxOn && on.meta.watermark.on && on.meta.watermark.side === 'right' && pxOn.logoBlue > 0.4 && pxOn.pill > 0.12,
+    JSON.stringify({ rect: rect && [rect.x, rect.y, rect.w, rect.h].map(Math.round), ...pxOn }));
+  await page.evaluate(() => (globalThis.__tbCaptureOpts = { photo: { watermark: { on: false } } }));
+  const off = await photo(page, 'Bench', sel);
+  const pxOff = off.f && rect ? await wmPixels(page, off.f, rect) : null;
+  report('Bench: watermark off leaves the same spot as backdrop', !!pxOff && off.meta?.watermark?.on === false && !off.meta?.watermark?.rect && pxOff.logoBlue < 0.02 && pxOff.pill < 0.03, JSON.stringify(pxOff));
+  // Transparent background (difference matte): the top-left corner is backdrop, so alpha 0; watermark still drawn
+  await page.evaluate(() => (globalThis.__tbCaptureOpts = { photo: { bg: 'transparent' } }));
+  const tr = await photo(page, 'Bench', sel);
+  const pxTr = tr.f && rect ? await wmPixels(page, tr.f, rect) : null;
+  report('Bench: transparent PNG has alpha 0 in the corner, watermark kept', !!pxTr && tr.meta?.bg === 'transparent' && pxTr.alpha0 === 0 && pxTr.logoBlue > 0.4, JSON.stringify(pxTr));
+  await page.evaluate(() => delete globalThis.__tbCaptureOpts);
   await record(page, 'Bench', sel, false);
+  // 5 s orbit: input locked while recording, camera and controls restored afterwards
+  const cam = () => page.evaluate(() => { const d = globalThis.__tbApp.session.bench._debug; return { p: d.camera.position.toArray(), t: d.controls.target.toArray(), en: d.controls.enabled }; });
+  const c0 = await cam();
+  await page.evaluate(() => (globalThis.__tbCaptureOpts = { video: { seconds: 5, camera: 'orbit' } }));
+  const before = new Set(fs.readdirSync(dlDir));
+  await tool(page, 'rec');
+  await sleep(2500);
+  const cMid = await cam();
+  const fo = await newFile('.webm', before, 15000);
+  await sleep(300);
+  const c1 = await cam();
+  const vm = await page.evaluate(() => globalThis.__tbCapture?.video);
+  const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+  const r0 = dist(c0.p, c0.t), rMid = dist(cMid.p, cMid.t);
+  report('Bench: 5 s orbit video (1920×1080, locked input, camera turns at the same distance, restored after)',
+    !!fo && vm?.camera === 'orbit' && vm?.width === 1920 && vm?.seconds > 4.5 && vm?.seconds < 6 && cMid.en === false && dist(cMid.p, c0.p) > r0 * 0.3 && Math.abs(rMid - r0) < r0 * 0.02 && dist(c1.p, c0.p) < 1e-3 && dist(c1.t, c0.t) < 1e-6 && c1.en === c0.en,
+    `${fo ? path.basename(fo) : 'no file'} ${vm?.seconds?.toFixed(2)} s mid moved ${dist(cMid.p, c0.p).toFixed(1)} r ${r0.toFixed(1)}→${rMid.toFixed(1)} restored ${dist(c1.p, c0.p).toExponential(1)}`);
+  await page.evaluate(() => delete globalThis.__tbCaptureOpts);
   await page.close();
 }
 

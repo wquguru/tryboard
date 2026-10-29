@@ -271,6 +271,6 @@ export function createKeypad3D(container: HTMLElement, o: Keypad3DOptions): Keyp
       host = createUsbHost(scene, b ? port.clone().add(new THREE.Vector3(-30, -6, 14)) : port);
       host.update(b ? null : lastView);
     },
-    capture: () => capturableOf(renderer, scene, composer),
+    capture: () => capturableOf(renderer, scene, composer, { camera, controls }),
   };
 }

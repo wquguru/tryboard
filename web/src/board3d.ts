@@ -328,7 +328,7 @@ export async function createBench(container: HTMLElement, init: Promise<{ chip: 
     onKey(cb) {
       ctx.keyCb = cb;
     },
-    capture: () => capturableOf(renderer, scene, composer),
+    capture: () => capturableOf(renderer, scene, composer, { camera, controls }),
     keyScreenPos(pin) {
       const k = ctx.keys.find((x) => x.pin === pin);
       if (!k) return null;

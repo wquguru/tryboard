@@ -631,6 +631,6 @@ export function createLcd3D(container: HTMLElement, o: Lcd3DOptions): Lcd3D {
     },
     turn: () => theta,
     ext: () => [...usedExt],
-    capture: () => capturableOf(renderer, scene, composer),
+    capture: () => capturableOf(renderer, scene, composer, { camera, controls }),
   };
 }

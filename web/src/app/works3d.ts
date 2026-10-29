@@ -645,6 +645,6 @@ export function createWork3D(container: HTMLElement, o: WorkProductOptions): Wor
     state: () => ({ knob: knobCount, cm, pose: { ...pose }, open: doorOpen(), key: irKey() }),
     setDistance: (d) => setDistance(d),
     setPose: (p) => setPose(p),
-    capture: () => capturableOf(renderer, scene, composer),
+    capture: () => capturableOf(renderer, scene, composer, { camera, controls }),
   };
 }

@@ -273,7 +273,7 @@ export function createDial3D(container: HTMLElement, o: Dial3DOptions): Dial3D {
       showKnob();
     },
     detents: () => pos,
-    capture: () => capturableOf(renderer, scene, composer),
+    capture: () => capturableOf(renderer, scene, composer, { camera, controls }),
     stand: o.stand,
   };
 }

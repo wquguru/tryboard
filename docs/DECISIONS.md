@@ -2100,5 +2100,10 @@
 ## 2026-10-28 W 实验台拍摄与水印：水印文字 wquguru/tryboard，只进导出文件
 - 决定：导出的照片和视频右下角加「logo + wquguru/tryboard」胶囊水印（人定文字），默认开、可关、可改左下；实时台面不叠。左下「示意外观，非乐鑫官方模型」说明行与水印分开，关水印也保留（DESIGN §4）。录像改为逐帧合成到 2D 画布再 `captureStream`，水印才能烧进视频，代价是每帧多一次 drawImage。分享卡不叠水印。
 - 理由：作品截图会被转发，水印带回项目地址；实时台面加水印会挡操作和测量读数。
-- 风险：仓库目前私有，`wquguru/tryboard` 公开前打不开；上线前需人确认公开或改成只写「TryBoard」（文案集中在 capture.ts 一个常量）。
+- 风险：仓库目前私有，`wquguru/tryboard` 公开前打不开；上线前需人确认公开或改成只写「TryBoard」（文案集中在 capturelayout.ts 的 WATERMARK 常量）。
 - 备选：只写「TryBoard」；实时台面常驻角标（干扰操作，没选）；只给照片加水印（视频要合成画布才能加，没选）。
+
+## 2026-10-28 W-01 拍摄引擎实现细节
+- 决定：录像合成用 `onFrame` 在 PRIO.render + 0.5 同一任务里 drawImage（WebGL 画布 alpha:false、不保留绘制缓冲，跨任务读到的是空帧），本帧没渲染过就自己补一次 render；环绕相机在 PRIO.sim 动，先于渲染；结束 / 停止 / 出错都还原相机与 controls。录像期间临时提高 pixelRatio，保证 cover 裁切后不低于输出尺寸。透明背景用黑底、白底各渲一次求差抠图，不把 7 个渲染器改成 alpha:true。说明行遇到右下水印先缩字（最小 10×scale）再省略号。成品页录像也走 recordBench。旧按钮保持「跟随、10 s、水印右下」默认，选项 UI 留给 W-02（测试用 `__tbCaptureOpts` 钩子）。JetBrains Mono 没打包，画布回落到系统等宽字体。4K 照片水印按输出倍率放大（3840 长边约 ×5.45），照规格字面实现。
+- 理由：同任务拷贝最稳，不必改各 3D 场景的渲染循环；抠图只影响透明照片这一条路径。
+- 备选：renderer 的 afterRender 钩子（各场景实现不一）；preserveDrawingBuffer（全局降性能）；alpha:true（影响所有场景的合成与后期）。

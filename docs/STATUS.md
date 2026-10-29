@@ -230,7 +230,7 @@ arduino-cli 1.5.1 + esp32 core 3.3.2，FQBN `esp32:esp32:esp32c3`；草图在 `f
 | 3D 工作台 | ✅ 面包板 + 开发板 + LED 随 GPIO 亮灭；板载 WS2812（C3 GPIO8 / S3 GPIO48）随解码颜色发光；BOOT / RST 可点；示例按 `scene.parts` 声明元件与接线（LED / SSD1306 / BME280 等），可指定机位 |
 | ESP32-S3 固件 | ✅ wasm 按镜像芯片 ID 选 C3 / S3，按芯片下载 ROM；S3 的 BOOT 键为 GPIO0（3D 板子仍是 C3 外形） |
 | 虚拟电脑（USB） | ✅ 侧栏面板（设备描述符、接口、枚举过程、键盘输入、鼠标轨迹、USB 串口终端可输入）；3D 笔记本经 USB 线接到板子，屏幕实时显示（只有键盘时不画鼠标区，字放大）；工作台（app.html）实验台也接上了 3D 笔记本 |
-| 拍照 / 录 10 秒（P2-10） | ✅ 成品页与实验台：拍照 = 当前视角 2× 输出（渲染 4096 长边超采样后缩小）+ DESIGN 台面渐变背景 + 角落"外观示意"署名，PNG 下载；录像 = MediaRecorder 录画布（VP9 webm），声音开着时混入蜂鸣器的 Web Audio（Opus 轨）。`tools/webtest/media.mjs`（进 accept.sh）：PNG 2880×1712 = 画布 ×2、webm PixelWidth/Height = 画布、含 Opus、时长 10.0 s；agent-browser 走查（Reviews/ab/P2-10.md）。没有用 three-gpu-pathtracer（不在依赖里） |
+| 拍照 / 录 10 秒（P2-10） | ✅ 成品页与实验台：拍照 = 当前视角 2× 输出（渲染 4096 长边超采样后缩小）+ DESIGN 台面渐变背景 + 角落"外观示意"署名，PNG 下载；录像 = MediaRecorder 录画布（VP9 webm），声音开着时混入蜂鸣器的 Web Audio（Opus 轨）。`tools/webtest/media.mjs`（进 accept.sh）：PNG 2880×1712 = 画布 ×2、webm PixelWidth/Height = 画布、含 Opus、时长 10.0 s；agent-browser 走查（Reviews/ab/P2-10.md）。没有用 three-gpu-pathtracer（不在依赖里）。W-01（2026-10-28）：拍照支持 1×/2×/4K（3840 长边）、渐变或透明背景（黑白差分抠图）、「logo + wquguru/tryboard」水印（开关、左右、亮暗）；录像改为逐帧 cover 裁切合成到 1920×1080 / 1080×1920 画布、烧入说明行与水印，5/10/20 s，相机固定 / 环绕 / 跟随，结束还原相机；media.mjs 14 项通过（水印开 / 关像素、透明角 alpha 0、5 s 环绕），sharecard.mjs 15 项不变；选项 UI 待 W-02（Reviews/ab/W-01.md） |
 | 线束与天线（P2-11） | 🟡 实验台：I2C 线可拉长（线长滑块，接线检查 W6：超出规范警告、超两倍阻断，标"必须上真机"），模拟器在线换总线负载；组装：I2C 排线总长滑块 + 天线旁金属件 / 电池与距离，开机复测带上线束（读数跑偏、RSSI 低于 -82 dBm 判不过），成品页显示估算与模拟器结论。`tools/webtest/harness.mjs`（进 accept.sh）。全部是估算 |
 | 按芯片换板 | ✅ C3 板（2×15 针）/ S3 板（2×22 针、UART / USB 双口、N16R8）；元件按当前板子的引脚重新接线；网页验收 s3-blink、s3-rgb、s3-dual 1.00× 实时 |
 | OLED 实时画面 | ✅ 帧缓冲变了才传，128×64 最近邻纹理 |

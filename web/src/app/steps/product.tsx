@@ -26,7 +26,7 @@ import { createKeypadView, KEYPAD_CAPS, KEYPAD_PINS } from '../../views/keypad';
 import { isPhone, onPhoneChange, setMui } from '../mobile';
 import type { Tool, ToolGroup } from '../toolbar';
 import { HOME_WORKS } from '../works';
-import { RECORD_SECONDS, download, recordCanvas, takePhoto, type Capturable, type Recording } from '../capture';
+import { RECORD_SECONDS, captureTestOpts, download, recordBench, saveResult, takePhoto, type Capturable, type Recording } from '../capture';
 import { SCAN_MIN_DBM, i2cLoad, i2cSay, i2cText, wifiSay, wifiText } from '../harness';
 import { I2C_DEVICES } from '../asmstate';
 import { setBc } from '../chrome';
@@ -666,7 +666,7 @@ export function productStep(): StepImpl {
     const s = cur3d();
     if (!c || !s) return;
     try {
-      const r = await takePhoto(s.capture(), c.work.id, c.work.title);
+      const r = await takePhoto(s.capture(), c.work.id, c.work.title, captureTestOpts().photo).then(saveResult);
       event('◉', t('Photo {w}×{h}', { w: r.width, h: r.height }));
       c.shell.toast(t('Downloaded {name} ({w}×{h}, {kb} KB)', { name: r.name, w: r.width, h: r.height, kb: (r.bytes / 1024).toFixed(0) }));
     } catch (e) {
@@ -683,12 +683,12 @@ export function productStep(): StepImpl {
     }
     try {
       const audio = c.session.audio.recordStream();
-      const r = recordCanvas(s.capture().renderer.domElement, c.work.id, audio);
+      const r = recordBench(s.capture(), { slug: c.work.id, caption: c.work.title, audio, seconds: RECORD_SECONDS, ...captureTestOpts().video });
       rec = r;
       event('●', audio ? t('Recording started (with sound)') : t('Recording started'));
       syncToolbar();
       renderProps();
-      void r.done
+      void r.done.then(saveResult)
         .then((v) => {
           event('■', t('Recording {s} s · {w}×{h}', { s: v.seconds.toFixed(1), w: v.width, h: v.height }));
           const kb = (v.bytes / 1024).toFixed(0);

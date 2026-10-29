@@ -7,7 +7,7 @@ import { type PickTarget, type ScreenPoint } from "../../scene-api";
 import { partId, partInfo } from "../wiring";
 import { loadAnalyzer } from "../anaload";
 import { extModelsOn, setExtModels } from "../../extmodels";
-import { RECORD_SECONDS, recordCanvas, takePhoto } from "../capture";
+import { captureTestOpts, download, recordBench, takePhoto } from "../capture";
 import { Live } from "../../ui/native";
 import { Kv, Meter, Mono, Note, Sec } from "../../ui/panel";
 import { bc, overlay } from "../chrome";
@@ -309,37 +309,41 @@ export function mountCards(b: BenchCtx) {
         c.session.bench.capture(),
         `${c.work.id}-bench`,
         t("{title} · Bench", { title: t(c.work.title) }),
+        captureTestOpts().photo,
       )
-        .then((r) =>
-          c.shell.toast(t("Downloaded {name} ({w}×{h})", { name: r.name, w: r.width, h: r.height })),
-        )
+        .then((r) => {
+          download(r.blob, r.name);
+          c.shell.toast(t("Downloaded {name} ({w}×{h})", { name: r.name, w: r.width, h: r.height }));
+        })
         .catch((e) => c.shell.toast(t("Photo failed: {err}", { err: String(e) })));
     } else if (id === "rec") {
       if (b.benchRec) return b.benchRec.stop();
       try {
-        const r = recordCanvas(
-          c.session.bench.capture().renderer.domElement,
-          `${c.work.id}-bench`,
-          c.session.audio.recordStream(),
-        );
+        // W-01 engine with the old button's behaviour (follow camera, 10 s); W-02 replaces this with the capture panel
+        const r = recordBench(c.session.bench.capture(), {
+          slug: `${c.work.id}-bench`,
+          caption: t("{title} · Bench", { title: t(c.work.title) }),
+          audio: c.session.audio.recordStream(),
+          ...captureTestOpts().video,
+        });
+        const max = r.seconds;
         b.benchRec = r;
-        setRecLabel(t("Stop {n}/{max} s", { n: 0, max: RECORD_SECONDS }));
+        setRecLabel(t("Stop {n}/{max} s", { n: 0, max }));
         const tick = setInterval(
           () =>
             b.benchRec === r &&
-            setRecLabel(
-              t("Stop {n}/{max} s", { n: Math.min(RECORD_SECONDS, r.elapsed()).toFixed(0), max: RECORD_SECONDS }),
-            ),
+            setRecLabel(t("Stop {n}/{max} s", { n: Math.min(max, r.elapsed()).toFixed(0), max })),
           500,
         );
         void r.done
-          .then((v) =>
+          .then((v) => {
+            download(v.blob, v.name);
             b.ctx?.shell.toast(
               v.audio
                 ? t("Downloaded {name} ({kb} KB, with sound)", { name: v.name, kb: (v.bytes / 1024).toFixed(0) })
                 : t("Downloaded {name} ({kb} KB)", { name: v.name, kb: (v.bytes / 1024).toFixed(0) }),
-            ),
-          )
+            );
+          })
           .catch((e) => b.ctx?.shell.toast(t("Recording failed: {err}", { err: String(e) })))
           .finally(() => {
             clearInterval(tick);

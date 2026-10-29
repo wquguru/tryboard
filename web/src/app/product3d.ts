@@ -538,6 +538,6 @@ export function createProduct3D(container: HTMLElement, o: ProductOptions): Prod
       controls.update();
     },
     needle: () => theta,
-    capture: () => capturableOf(renderer, scene, composer),
+    capture: () => capturableOf(renderer, scene, composer, { camera, controls }),
   };
 }

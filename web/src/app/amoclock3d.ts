@@ -297,6 +297,6 @@ export function createAmoclock3D(container: HTMLElement, o: Amoclock3DOptions): 
     pwrPos: () => toPage(pwrCap.getWorldPosition(new THREE.Vector3())),
     phonePos: () => toPage(glass.getWorldPosition(new THREE.Vector3())),
     weight: () => (weightBack.visible ? 'back' : 'foot'),
-    capture: () => capturableOf(renderer, scene, composer),
+    capture: () => capturableOf(renderer, scene, composer, { camera, controls }),
   };
 }
