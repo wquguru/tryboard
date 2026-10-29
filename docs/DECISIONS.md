@@ -2095,3 +2095,10 @@
 - 备选：压成一个初始提交（最干净但丢 blame，人没选）；MIT（没有专利授权条款，且 ESP-IDF / ROM 生态本来就是 Apache-2.0）；MPL-2.0（文件级 copyleft，对教学用户偏重）；行为准则直接用 Contributor Covenant（CC BY 4.0，不在 LICENSING ✅ 列表里，改为自写短版）。
 - 待人做：建远端后直接推送（历史已改写，旧的本地克隆和 worktree 不能再合并回来）；GitHub 上打开 Private vulnerability reporting；README 截图之外的在线 demo 链接等部署后补。
 - 补充（同日）：公开仓库名定为 `tryboard`（人同意），不加 `-esp32`：与 crate / npm 包 / CLI 名一致，不把项目绑死在一个芯片家族和别人的商标上；ESP32 关键词放进 GitHub description 和 topics（esp32、esp32-c3、esp32-s3、simulator、emulator、esp-idf、arduino、riscv、xtensa、webassembly、rust、threejs）。备选 `tryboard-sim`（名字被占时用）、`tryboard-esp32`。建远端前先确认 GitHub 和 npm 上 `tryboard` 都还没被占。
+
+
+## 2026-10-28 W 实验台拍摄与水印：水印文字 wquguru/tryboard，只进导出文件
+- 决定：导出的照片和视频右下角加「logo + wquguru/tryboard」胶囊水印（人定文字），默认开、可关、可改左下；实时台面不叠。左下「示意外观，非乐鑫官方模型」说明行与水印分开，关水印也保留（DESIGN §4）。录像改为逐帧合成到 2D 画布再 `captureStream`，水印才能烧进视频，代价是每帧多一次 drawImage。分享卡不叠水印。
+- 理由：作品截图会被转发，水印带回项目地址；实时台面加水印会挡操作和测量读数。
+- 风险：仓库目前私有，`wquguru/tryboard` 公开前打不开；上线前需人确认公开或改成只写「TryBoard」（文案集中在 capture.ts 一个常量）。
+- 备选：只写「TryBoard」；实时台面常驻角标（干扰操作，没选）；只给照片加水印（视频要合成画布才能加，没选）。

@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>水印规格</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#0A6FBD}a:hover{color:#0B76C8}
+</style>
+</helmet>
+<div style="width: 1280px; height: 900px; box-sizing: border-box; padding: 48px; background: #FFFFFF; font-family: 'Noto Sans SC', sans-serif; font-size: 13px; color: #1E1E1E; display: flex; flex-direction: column; gap: 32px">
+  <div style="display: flex; flex-direction: column; gap: 6px">
+    <span style="font-size: 28px; line-height: 36px; font-weight: 700">水印 · wquguru/tryboard</span>
+    <span style="font-size: 15px; line-height: 24px; color: #5E5E5E">只烧进导出的照片和视频，不叠在实时台面上；默认开，可关。</span>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px">
+    <div style="display: flex; flex-direction: column; gap: 10px">
+      <span style="font-size: 11px; font-weight: 500; color: #5E5E5E">浅色台面（放大 3×）</span>
+      <div style="height: 200px; border-radius: 10px; background: radial-gradient(120% 90% at 50% 40%, #FFFFFF, #ECEFF3); border: 1px solid #E6E6E6; display: flex; align-items: center; justify-content: center">
+        <div style="display: flex; align-items: center; gap: 18px; padding: 12px 30px 12px 18px; background: #FFFFFFB3; border-radius: 36px; outline: 1px dashed #0D99FF">
+          <svg width="48" height="48" viewBox="0 0 64 64" aria-hidden="true"><rect x="4" y="4" width="56" height="56" rx="14" fill="#0B76C8"></rect><circle cx="20" cy="20" r="5" fill="#fff"></circle><circle cx="32" cy="20" r="5" fill="#fff"></circle><circle cx="44" cy="20" r="6" fill="#FFB020"></circle><circle cx="20" cy="32" r="5" fill="#fff"></circle><circle cx="32" cy="32" r="5" fill="#fff"></circle><circle cx="44" cy="32" r="5" fill="#fff"></circle><circle cx="20" cy="44" r="5" fill="#fff"></circle><circle cx="32" cy="44" r="5" fill="#fff"></circle><circle cx="44" cy="44" r="5" fill="#fff"></circle></svg>
+          <span style="font-family: 'JetBrains Mono', monospace; font-size: 36px; font-weight: 500; color: #1E1E1ECC">wquguru/tryboard</span>
+        </div>
+      </div>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 10px">
+      <span style="font-size: 11px; font-weight: 500; color: #5E5E5E">深色台面（放大 3×）</span>
+      <div style="height: 200px; border-radius: 10px; background: radial-gradient(120% 90% at 50% 40%, #2A2D33, #17181B); display: flex; align-items: center; justify-content: center">
+        <div style="display: flex; align-items: center; gap: 18px; padding: 12px 30px 12px 18px; background: #17181BB3; border-radius: 36px">
+          <svg width="48" height="48" viewBox="0 0 64 64" aria-hidden="true"><rect x="4" y="4" width="56" height="56" rx="14" fill="#3AA8FF"></rect><circle cx="20" cy="20" r="5" fill="#17181B"></circle><circle cx="32" cy="20" r="5" fill="#17181B"></circle><circle cx="44" cy="20" r="6" fill="#FFB020"></circle><circle cx="20" cy="32" r="5" fill="#17181B"></circle><circle cx="32" cy="32" r="5" fill="#17181B"></circle><circle cx="44" cy="32" r="5" fill="#17181B"></circle><circle cx="20" cy="44" r="5" fill="#17181B"></circle><circle cx="32" cy="44" r="5" fill="#17181B"></circle><circle cx="44" cy="44" r="5" fill="#17181B"></circle></svg>
+          <span style="font-family: 'JetBrains Mono', monospace; font-size: 36px; font-weight: 500; color: #E8EAEDD9">wquguru/tryboard</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px">
+    <div style="display: flex; flex-direction: column; gap: 8px; padding: 16px; border: 1px solid #E6E6E6; border-radius: 12px">
+      <span style="font-weight: 700; font-size: 15px">尺寸（1× 基准，随输出倍率放大）</span>
+      <div style="font-family: 'JetBrains Mono', monospace; font-size: 12px; line-height: 20px; color: #1E1E1E">
+        胶囊高 24 · 圆角 12<br>
+        logo 16 · 间距 6<br>
+        文字 JetBrains Mono 12/500<br>
+        内边距 4 10 4 6<br>
+        离边 右 16 · 下 12<br>
+        2× 照片 = 全部 ×2；1080p 视频 = ×1.5
+      </div>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 8px; padding: 16px; border: 1px solid #E6E6E6; border-radius: 12px">
+      <span style="font-weight: 700; font-size: 15px">颜色</span>
+      <div style="font-family: 'JetBrains Mono', monospace; font-size: 12px; line-height: 20px; color: #1E1E1E">
+        浅：底 #FFFFFF 70% · 字 #1E1E1E 80%<br>
+        深：底 #17181B 70% · 字 #E8EAED 85%<br>
+        logo 用原色（DESIGN_V2 §1），不做透明<br>
+        胶囊底保证任何台面上字 ≥ 4.5:1
+      </div>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 8px; padding: 16px; border: 1px solid #E6E6E6; border-radius: 12px">
+      <span style="font-weight: 700; font-size: 15px">放哪 · 不放哪</span>
+      <div style="font-size: 13px; line-height: 20px; color: #1E1E1E">
+        默认右下；可切左下（叠在说明行上方）<br>
+        左下的「示意外观，非乐鑫官方模型」关水印也保留<br>
+        实时台面、测量卡、教程截图不加<br>
+        分享卡已有二维码和网址，不再叠水印
+      </div>
+    </div>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 10px">
+    <span style="font-size: 11px; font-weight: 500; color: #5E5E5E">在 2× 照片里的实际大小</span>
+    <div style="position: relative; height: 150px; border-radius: 10px; background: radial-gradient(120% 90% at 50% 40%, #FFFFFF, #ECEFF3); border: 1px solid #E6E6E6; overflow: hidden">
+      <div style="position: absolute; left: 16px; bottom: 14px; font-size: 12px; color: #1E1E1E99">桌面气象站 · 实验台　示意外观，非乐鑫官方模型</div>
+      <div style="position: absolute; right: 16px; bottom: 12px; display: flex; align-items: center; gap: 6px; padding: 4px 10px 4px 6px; background: #FFFFFFB3; border-radius: 12px">
+        <svg width="16" height="16" viewBox="0 0 64 64" aria-hidden="true"><rect x="4" y="4" width="56" height="56" rx="14" fill="#0B76C8"></rect><circle cx="20" cy="20" r="5" fill="#fff"></circle><circle cx="32" cy="20" r="5" fill="#fff"></circle><circle cx="44" cy="20" r="6" fill="#FFB020"></circle><circle cx="20" cy="32" r="5" fill="#fff"></circle><circle cx="32" cy="32" r="5" fill="#fff"></circle><circle cx="44" cy="32" r="5" fill="#fff"></circle><circle cx="20" cy="44" r="5" fill="#fff"></circle><circle cx="32" cy="44" r="5" fill="#fff"></circle><circle cx="44" cy="44" r="5" fill="#fff"></circle></svg>
+        <span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 500; color: #1E1E1ECC">wquguru/tryboard</span>
+      </div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

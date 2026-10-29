@@ -341,6 +341,13 @@
 | H-43 | Drop 单例假设（H-38 遗留）：同一 kind 的上传框同时挂两个时后挂的抢走 input、先挂的点了没反应；改成每个挂着的上传框都能用，或开发模式下检测到两个同时挂载就报错 | 新单测或 upload.mjs 新块：同时挂两个同类上传框，两个都能上传（或开发模式报错）；upload.mjs、levels.mjs 都过；Reviews/ab/H-43.md | ☑ 2026-10-27：仍是按 kind 的单例 input，但只在原持有框已卸载（父节点脱离文档）时由新挂的框接手，另一个在屏的同类框不再抢；pointerdown 时把 input 搬进被按的框并登记它的 onFile / disabled。upload.mjs 新块用真实点击 + 文件对话框（`__tbDropTwin` 挂第二个 check 框）：两个框都弹对话框并送达各自 onFile；修前 3 项 FAIL、修后全过；H-38 块、levels.mjs、beginner.mjs 不回归 |
 | H-44 | npm 对照卡死诊断（H-37 遗留，根因未实锤）：npm_parity.sh 记录每次 npx 耗时；超时时把 npm debug log（`$TMP/.npm/_logs`）和进程树（ps）存进 Reviews/npm-parity/，报告里指向它；默认行为和耗时不变 | `NPM_PARITY_HANG=cloud-4 NPM_PARITY_TIMEOUT=10` 下 Reviews/npm-parity/ 有诊断文件、报告有一行指向它；正常全跑耗时与 H-37 的 94 s 相当；杀掉 accept.sh 后 `pgrep -f npm_parity` 为空 | ☑ 2026-10-27：每项 npx 耗时写 `Reviews/npm-parity/timings.tsv`，表后一行汇总总耗时与最慢 3 项；超时时 `run_bounded.pl` 按 `RUN_BOUNDED_PS=<文件>` 在杀之前存 ps 快照（先列被监视的进程树，再全表，形似密钥的环境变量打码），npm_parity.sh 把本次 check 期间写的 npm debug log 拷进 `diag-<fw>-<level>/`，timeouts 行指向该目录 |
 
+## W · 实验台拍摄与水印（2026-10-28 人确认「完整实现并验证」；画布 https://claude.ai/artifact/GUVR3D846PUiZ9mhBWUV1t；规范见 DESIGN_V2.md §12）
+起因：P2-10 已有 2× 照片和 10 s 录像、F-02 已有分享卡，但工具条上是两个分开的按钮，下载前看不到预览，也没有品牌水印。做法：合成一个「拍摄」入口，导出文件加 `wquguru/tryboard` 水印（默认开，可关）。不做：实时台面上叠水印、GIF、网页内剪辑。
+| ID | 项 | 验收 | 状态 |
+|---|---|---|---|
+| W-01 | 拍摄引擎：`capture.ts` 照片选项（清晰度 1× / 2× / 4K、背景 台面渐变 / 透明 PNG、水印开关 + 左下 / 右下）；左下说明行「示意外观，非乐鑫官方模型」始终保留；水印胶囊（logo + JetBrains Mono「wquguru/tryboard」，浅 / 深两版，尺寸随输出倍率放大）在 2D 画布上绘制；录像改为每帧把 WebGL 画面 cover 裁切合成到固定尺寸 2D 画布（横 1920×1080 / 竖 1080×1920）再叠水印，`captureStream` 录合成画布；时长 5 / 10 / 20 s；镜头 固定（锁输入）/ 环绕一圈（绕 controls.target 360°，结束复原相机和输入）/ 跟随我（现状）；照片和录像只返回 Blob，由 UI 决定下载；分享卡（F-02）照旧不叠水印 | `cd web && npm test`（新增 capture 单测：水印 / 说明行布局随倍率、左右、深浅；合成尺寸与 cover 裁切）；`node tools/webtest/media.mjs` 过（解码导出 PNG 水印区像素不是台面底色，关水印时是底色）；sharecard.mjs 过 | ☐ |
+| W-02 | 拍摄界面：工具条「拍照 / 录像」合并成「拍摄 C」→ 浮层（照片 / 视频两页、上述选项、拍摄范围虚线框 + 水印实时预览、主按钮 P / R）；录制中顶部计时胶囊（框外、Esc 停止），框外压暗；拍好了弹窗（预览 / 播放、下载、再导出无水印版、换分享卡、本次缩略图）；手机底部面板（默认竖屏 9:16）+ 拍好了页（「分享到…」走 navigator.share，不支持退回下载）；成品步骤的拍照 / 录像用同一套；选项存本机；四语文案 | agent-browser 桌面 + 390×844 走查：开浮层 → 拍照 → 预览 → 下载；录 5 s 环绕 → 停止 → 预览；关水印再拍；截图 Reviews/ab/W-02*.png，无 console error；mobile.mjs、wiremode.mjs、media.mjs、i18n 测试过；Reviews/ab/W-02.md | ☐ |
+
 ## P3 · 以后再说
 经典蓝牙 / A2DP、摄像头、esp-sr 语音唤醒（闭源 + PIE + 授权）、完整 SPICE 瞬态、热仿真、Wi-Fi 信号距离、账号与云同步、联盟链接、云端编译。
 

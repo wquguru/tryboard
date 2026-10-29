@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>手机拍摄面板</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#0A6FBD}a:hover{color:#0B76C8}
+.bb{background-color:#F4EFE4;background-image:radial-gradient(circle,#C9C0AE 1.3px,transparent 1.6px);background-size:10px 10px}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; font-family: 'Noto Sans SC', sans-serif; font-size: 13px; color: #1E1E1E; background: radial-gradient(120% 90% at 50% 40%, #FFFFFF, #ECEFF3)">
+  <header style="height: 52px; display: flex; align-items: center; gap: 8px; padding: 0 16px; background: #fff; border-bottom: 1px solid #E6E6E6">
+    <a href="#" style="text-decoration: none; min-height: 44px; display: flex; align-items: center">‹ 作品</a>
+    <span style="font-weight: 500">桌面气象站</span>
+  </header>
+  <div class="bb" style="position: absolute; left: 40px; top: 120px; width: 310px; height: 150px; border-radius: 8px; box-shadow: 0 10px 24px #0000001F"></div>
+  <div style="position: absolute; left: 64px; top: 146px; width: 110px; height: 64px; background: #1F2A36; border-radius: 4px"></div>
+  <div style="position: absolute; left: 210px; top: 140px; width: 100px; height: 58px; background: #101418; border: 4px solid #2B3540; box-sizing: border-box; border-radius: 4px"></div>
+  <div style="position: absolute; left: 16px; top: 72px; right: 16px; height: 260px; border: 1px dashed #0D99FF99; border-radius: 4px">
+    <div style="position: absolute; right: 8px; bottom: 8px; display: flex; align-items: center; gap: 4px; padding: 2px 8px 2px 4px; background: #FFFFFFB3; border-radius: 10px">
+      <svg width="12" height="12" viewBox="0 0 64 64" aria-hidden="true"><rect x="4" y="4" width="56" height="56" rx="14" fill="#0B76C8"></rect><circle cx="44" cy="20" r="8" fill="#FFB020"></circle></svg>
+      <span style="font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 500; color: #1E1E1ECC">wquguru/tryboard</span>
+    </div>
+  </div>
+
+  <div style="position: absolute; left: 0; right: 0; top: 340px; bottom: 0; background: #0000003D"></div>
+  <div role="dialog" aria-label="拍摄实验台" style="position: absolute; left: 0; right: 0; bottom: 0; background: #fff; border-radius: 16px 16px 0 0; padding: 8px 16px 24px; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px; box-shadow: 0 -8px 24px #0000001F">
+    <div style="width: 36px; height: 4px; border-radius: 2px; background: #D9D9D9; align-self: center"></div>
+    <div style="display: flex; align-items: center; justify-content: space-between">
+      <span style="font-weight: 700; font-size: 17px">拍摄实验台</span>
+      <button aria-label="关闭" style="width: 44px; height: 44px; border: 0; background: transparent; font: inherit; font-size: 16px">✕</button>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding: 3px; background: #F7F7F7; border-radius: 10px">
+      <button style="height: 40px; border: 0; border-radius: 8px; background: transparent; font: inherit; color: #5E5E5E">照片</button>
+      <button style="height: 40px; border: 0; border-radius: 8px; background: #fff; box-shadow: 0 1px 3px #0000001A; font: inherit; font-weight: 500">视频</button>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <span style="font-size: 12px; color: #5E5E5E">时长</span>
+      <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px">
+        <button style="height: 44px; border: 1px solid #E6E6E6; background: #fff; border-radius: 8px; font-family: 'JetBrains Mono', monospace">5 s</button>
+        <button style="height: 44px; border: 1px solid #0D99FF; background: #E5F4FF; color: #0A6FBD; border-radius: 8px; font-family: 'JetBrains Mono', monospace; font-weight: 500">10 s</button>
+        <button style="height: 44px; border: 1px solid #E6E6E6; background: #fff; border-radius: 8px; font-family: 'JetBrains Mono', monospace">20 s</button>
+      </div>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <span style="font-size: 12px; color: #5E5E5E">镜头</span>
+      <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px">
+        <button style="height: 44px; border: 1px solid #E6E6E6; background: #fff; border-radius: 8px; font: inherit">固定</button>
+        <button style="height: 44px; border: 1px solid #0D99FF; background: #E5F4FF; color: #0A6FBD; border-radius: 8px; font: inherit; font-weight: 500">环绕一圈</button>
+        <button style="height: 44px; border: 1px solid #E6E6E6; background: #fff; border-radius: 8px; font: inherit">跟随我</button>
+      </div>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 4px">
+      <label style="min-height: 44px; display: flex; align-items: center; justify-content: space-between"><span>水印 <span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #5E5E5E">wquguru/tryboard</span></span><input type="checkbox" checked style="width: 20px; height: 20px; accent-color: #0B76C8"></label>
+      <label style="min-height: 44px; display: flex; align-items: center; justify-content: space-between"><span>录进声音</span><input type="checkbox" checked style="width: 20px; height: 20px; accent-color: #0B76C8"></label>
+    </div>
+    <button style="height: 48px; border: 0; border-radius: 10px; background: #0B76C8; color: #fff; font: inherit; font-size: 15px; font-weight: 500">开始录制 10 s</button>
+    <span style="font-size: 12px; color: #5E5E5E; text-align: center">竖屏录 9:16 · 1080 × 1920，适合发短视频</span>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
