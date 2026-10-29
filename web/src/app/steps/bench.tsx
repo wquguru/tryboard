@@ -270,6 +270,7 @@ export function benchStep(): StepImpl {
       unsubs.forEach((u) => u());
       unsubs = [];
       b.closeCard();
+      b.leaveCapture();
       // The analyzer belongs to the bench: CSS hides it on leave (body[data-step]) and its state survives
       if (b.ruler) {
         b.ruler = null;

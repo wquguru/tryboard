@@ -46,11 +46,14 @@ async function waitFor(page, fn, arg, ms = 30000) {
   }
   return false;
 }
+// Names carry a 1 s timestamp, so two shots in one second overwrite: a changed mtime counts as new too
+const mtime = (x) => fs.statSync(path.join(dlDir, x), { throwIfNoEntry: false })?.mtimeMs ?? -1;
+const snap = () => new Map(fs.readdirSync(dlDir).map((x) => [x, mtime(x)]));
 /** Wait for a new file with this extension (Chrome writes .crdownload first, then renames) */
 async function newFile(ext, before, ms = 30000) {
   const t0 = Date.now();
   while (Date.now() - t0 < ms) {
-    const f = fs.readdirSync(dlDir).find((x) => x.endsWith(ext) && !before.has(x));
+    const f = fs.readdirSync(dlDir).find((x) => x.endsWith(ext) && before.get(x) !== mtime(x));
     if (f) {
       await sleep(300);
       return path.join(dlDir, f);
@@ -91,13 +94,16 @@ async function open(url) {
 }
 const tool = (page, id) => page.click(`button[data-tool="${id}"]`);
 
-/** W-02 bench capture panel: open it, set every option explicitly (choices persist in localStorage), shoot. */
+/** W-02 capture panel (bench "capture", product "p-capture" since W-03): open it, set every option explicitly (choices persist), shoot. */
 async function cap(page, o) {
-  if (!(await page.$('#capturePanel'))) await tool(page, 'capture');
+  if (!(await page.$('#capturePanel'))) await tool(page, o.tool ?? 'capture');
   await page.waitForSelector('#capturePanel', { timeout: 5000 });
   await page.click(`[data-cap="tab-${o.tab}"]`);
-  const opts = o.tab === 'photo' ? [`res-${o.res ?? 2}`, `bg-${o.bg ?? 'gradient'}`] : [`sec-${o.seconds ?? 10}`, `cam-${o.camera ?? 'follow'}`];
+  const opts = o.tab === 'photo' ? [`res-${o.res ?? 2}`, `bg-${o.bg ?? 'gradient'}`] : [`sec-${o.seconds ?? 10}`, `cam-${o.camera ?? 'follow'}`, `orient-${o.orient ?? 'landscape'}`];
   for (const id of opts) await page.click(`[data-cap="${id}"]`);
+  // The sound checkbox only exists when the work makes sound
+  const snd = o.tab === 'video' && (await page.$('[data-cap="sound"]'));
+  if (snd && (await snd.evaluate((e) => e.checked)) !== (o.sound ?? true)) await snd.click();
   const wm = o.wm ?? true;
   if ((await page.$eval('[data-cap="wm"]', (e) => e.getAttribute('aria-checked') === 'true')) !== wm) await page.click('[data-cap="wm"]');
   if (wm) await page.click('[data-cap="side-right"]');
@@ -112,9 +118,8 @@ async function saveResult(page, ms) {
 }
 
 async function photo(page, label, canvasSel, o = {}) {
-  const before = new Set(fs.readdirSync(dlDir));
-  if (label === 'Bench') await cap(page, { tab: 'photo', ...o }).then(() => saveResult(page, 30000));
-  else await tool(page, 'p-photo');
+  const before = snap();
+  await cap(page, { tab: 'photo', tool: label === 'Bench' ? 'capture' : 'p-capture', ...o }).then(() => saveResult(page, 30000));
   const f = await newFile('.png', before);
   const b = f ? fs.readFileSync(f) : Buffer.alloc(0);
   const sz = pngSize(b);
@@ -146,10 +151,9 @@ async function wmPixels(page, file, rect) {
 }
 
 async function record(page, label, canvasSel, withSound) {
-  const before = new Set(fs.readdirSync(dlDir));
+  const before = snap();
   const t0 = Date.now();
-  if (label === 'Bench') await cap(page, { tab: 'video', seconds: 10, camera: 'follow' }).then(() => saveResult(page, 25000));
-  else await tool(page, 'p-rec');
+  await cap(page, { tab: 'video', seconds: 10, camera: 'follow', sound: withSound, tool: label === 'Bench' ? 'capture' : 'p-capture' }).then(() => saveResult(page, 25000));
   const f = await newFile('.webm', before, 25000);
   const secs = (Date.now() - t0) / 1000;
   const b = f ? fs.readFileSync(f) : Buffer.alloc(0);
@@ -207,7 +211,7 @@ async function record(page, label, canvasSel, withSound) {
   // 5 s orbit: input locked while recording, camera and controls restored afterwards
   const cam = () => page.evaluate(() => { const d = globalThis.__tbApp.session.bench._debug; return { p: d.camera.position.toArray(), t: d.controls.target.toArray(), en: d.controls.enabled }; });
   const c0 = await cam();
-  const before = new Set(fs.readdirSync(dlDir));
+  const before = snap();
   await cap(page, { tab: 'video', seconds: 5, camera: 'orbit' });
   await sleep(2500);
   const cMid = await cam();

@@ -89,6 +89,8 @@ export function createToolbar(): Toolbar & { View: (p: { step: string }) => Reac
           'pnl toolbar tb fixed bottom-[calc(var(--dock-h)+12px)] left-[calc((100vw+var(--left-w)-var(--right-w))/2)] z-2 flex -translate-x-1/2 flex-wrap items-center justify-center gap-1 rounded-(--r) border border-line bg-(--panel) p-1.5 shadow-panel',
           'max-w-[calc(100vw-var(--left-w)-var(--right-w)-24px)]',
           'empty:hidden',
+          // Capture popover open (W-03): let the frame's caption / watermark preview show through
+          '[body[data-cap-open]_&]:opacity-35 [body[data-cap-open]_&]:hover:opacity-100',
         )}
       >
         {groups.map((g, gi) => (

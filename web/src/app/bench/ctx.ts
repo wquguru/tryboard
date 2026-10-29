@@ -151,6 +151,8 @@ export interface BenchCtx extends BenchState {
   // cards.ts(x)
   cardContent: (tg: PickTarget) => ReactNode | null;
   closeCard: () => void;
+  /** Close the capture popover / stop its recording when the bench step unmounts (W-03). */
+  leaveCapture: () => void;
   onPick: (tg: PickTarget | null, screen: ScreenPoint) => void;
   setRuler: (on: boolean) => void;
   onTool: (id: string) => void;

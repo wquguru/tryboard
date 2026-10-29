@@ -7,7 +7,7 @@ import { type PickTarget, type ScreenPoint } from "../../scene-api";
 import { partId, partInfo } from "../wiring";
 import { loadAnalyzer } from "../anaload";
 import { extModelsOn, setExtModels } from "../../extmodels";
-import { captureState, toggleCapture, type CaptureHost } from "./capturepanel";
+import { captureState, leaveCapture, toggleCapture, type CaptureHost } from "./capturepanel";
 import { Live } from "../../ui/native";
 import { Kv, Meter, Mono, Note, Sec } from "../../ui/panel";
 import { actions, bc, overlay } from "../chrome";
@@ -394,6 +394,7 @@ export function mountCards(b: BenchCtx) {
 
   b.cardContent = cardContent;
   b.closeCard = closeCard;
+  b.leaveCapture = () => host && leaveCapture(host);
   b.onPick = onPick;
   b.setRuler = setRuler;
   b.onTool = onTool;

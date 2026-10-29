@@ -281,9 +281,6 @@ export function download(blob: Blob, name: string) {
   setTimeout(() => URL.revokeObjectURL(url), 10_000);
 }
 
-/** Download a capture result and pass it on (`takePhoto(...).then(saveResult)`). */
-export const saveResult = <T extends { blob: Blob; name: string }>(r: T): T => (download(r.blob, r.name), r);
-
 export type CameraMode ='fixed' | 'orbit' | 'follow';
 
 export interface PhotoMeta {
@@ -525,9 +522,4 @@ export function recordBench(c: Capturable, o: BenchRecordOpts): BenchRecording {
     seconds,
     done,
   };
-}
-
-/** Test-only overrides (`globalThis.__tbCaptureOpts`): the product step still reads them; the bench panel (W-02) is driven through its UI. */
-export function captureTestOpts(): { photo?: PhotoOpts; video?: Partial<BenchRecordOpts> } {
-  return (globalThis as { __tbCaptureOpts?: { photo?: PhotoOpts; video?: Partial<BenchRecordOpts> } }).__tbCaptureOpts ?? {};
 }

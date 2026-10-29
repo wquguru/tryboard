@@ -26,7 +26,8 @@ import { createKeypadView, KEYPAD_CAPS, KEYPAD_PINS } from '../../views/keypad';
 import { isPhone, onPhoneChange, setMui } from '../mobile';
 import type { Tool, ToolGroup } from '../toolbar';
 import { HOME_WORKS } from '../works';
-import { RECORD_SECONDS, captureTestOpts, download, recordBench, saveResult, takePhoto, type Capturable, type Recording } from '../capture';
+import { download, type Capturable } from '../capture';
+import { captureState, leaveCapture, toggleCapture, type CaptureHost } from '../bench/capturepanel';
 import { SCAN_MIN_DBM, i2cLoad, i2cSay, i2cText, wifiSay, wifiText } from '../harness';
 import { I2C_DEVICES } from '../asmstate';
 import { setBc } from '../chrome';
@@ -294,8 +295,9 @@ export function productStep(): StepImpl {
   let dial3d: Dial3D | null = null;
   let amo3d: Amoclock3D | null = null;
   let keypadSvg: ReturnType<typeof createKeypadView> | null = null;
-  /** The 10 s recording in progress */
-  let rec: Recording | null = null;
+  /** Capture panel host for this mount (W-03) and whether it is recording, for the toolbar */
+  let capHost: CaptureHost | null = null;
+  let capRec = false;
   // Inclinometer (P2-03): no assembly template, the product is a box turned in the hand
   let tilt: Tilt3D | null = null;
   let tiltNode: HTMLElement | null = null;
@@ -657,56 +659,48 @@ export function productStep(): StepImpl {
     if (Object.keys(h).length) c.session.setHarness(h);
   }
 
-  // ------------------------------------------------------------ photo / 10 s recording (P2-10)
+  // ------------------------------------------------------------ capture (P2-10; W-03: the bench's capture panel and result dialog)
   function cur3d(): { capture(): Capturable; resetView(): void } | null {
     return scene3d ?? lcd3d ?? keypad ?? work3d ?? dial3d ?? amo3d;
   }
-  async function photo() {
+  function captureHost(): CaptureHost | null {
     const c = ctx;
-    const s = cur3d();
-    if (!c || !s) return;
-    try {
-      const r = await takePhoto(s.capture(), c.work.id, c.work.title, captureTestOpts().photo).then(saveResult);
-      event('◉', t('Photo {w}×{h}', { w: r.width, h: r.height }));
-      c.shell.toast(t('Downloaded {name} ({w}×{h}, {kb} KB)', { name: r.name, w: r.width, h: r.height, kb: (r.bytes / 1024).toFixed(0) }));
-    } catch (e) {
-      c.shell.toast(t('Photo failed: {error}', { error: String(e) }));
-    }
+    if (!c || !cur3d()) return null;
+    if (capHost) return capHost;
+    const a = c.session.audio;
+    capHost = {
+      capturable: () => cur3d()!.capture(),
+      slug: c.work.id,
+      caption: t(c.work.title),
+      title: t('Capture the product'),
+      sound: () => ({ has: a.hasSound, on: !a.state.muted }),
+      audio: () => a.recordStream(),
+      anchor: () => document.querySelector<HTMLElement>('[data-tool="p-capture"]'),
+      active: () => c.store.get().step === 'product',
+      toast: (m) => c.shell.toast(m),
+      onChange: () => {
+        const r = !!captureState().rec;
+        if (r !== capRec && ctx === c) {
+          capRec = r;
+          syncToolbar();
+          renderProps();
+        }
+      },
+      onRecord: (snd) => event('●', snd ? t('Recording started (with sound)') : t('Recording started')),
+      onShot: (it) =>
+        event(
+          it.kind === 'photo' ? '◉' : '■',
+          it.kind === 'photo' ? t('Photo {w}×{h}', { w: it.width, h: it.height }) : t('Recording {s} s · {w}×{h}', { s: (it.seconds ?? 0).toFixed(1), w: it.width, h: it.height }),
+        ),
+    };
+    return capHost;
   }
-  function record() {
-    const c = ctx;
-    const s = cur3d();
-    if (!c || !s) return;
-    if (rec) {
-      rec.stop();
-      return;
-    }
-    try {
-      const audio = c.session.audio.recordStream();
-      const r = recordBench(s.capture(), { slug: c.work.id, caption: c.work.title, audio, seconds: RECORD_SECONDS, ...captureTestOpts().video });
-      rec = r;
-      event('●', audio ? t('Recording started (with sound)') : t('Recording started'));
-      syncToolbar();
-      renderProps();
-      void r.done.then(saveResult)
-        .then((v) => {
-          event('■', t('Recording {s} s · {w}×{h}', { s: v.seconds.toFixed(1), w: v.width, h: v.height }));
-          const kb = (v.bytes / 1024).toFixed(0);
-          ctx?.shell.toast(v.audio ? t('Downloaded {name} ({kb} KB, with sound)', { name: v.name, kb }) : t('Downloaded {name} ({kb} KB)', { name: v.name, kb }));
-        })
-        .catch((e) => ctx?.shell.toast(t('Recording failed: {error}', { error: String(e) })))
-        .finally(() => {
-          if (rec === r) rec = null;
-          if (ctx?.store.get().step === 'product') {
-            syncToolbar();
-            renderProps();
-          }
-        });
-    } catch (e) {
-      rec = null;
-      c.shell.toast(t('Recording failed: {error}', { error: String(e) }));
-    }
-  }
+  const captureTool = (phone: boolean): Tool => ({
+    id: 'p-capture',
+    label: capRec ? t('Stop recording') : t('Capture'),
+    icon: phone && capRec ? 'stop' : 'camera',
+    ...(phone ? {} : { iconDesk: true, pressed: () => capRec || captureState().open }),
+  });
 
   let bootDown = false;
   function pressBoot(down: boolean) {
@@ -820,7 +814,7 @@ export function productStep(): StepImpl {
     const snd: Tool[] = a.hasSound ? [{ id: 'p-sound', label: t('Sound'), icon: a.state.muted ? 'mute' : 'sound', kind: 'tag', on: () => !a.state.muted, offTag: t('muted') }] : [];
     return [
       { id: 'act', tools: [...act, ...snd] },
-      ...(cur3d() ? [{ id: 'media', tools: [{ id: 'p-photo', label: t('Photo'), icon: 'camera' }, { id: 'p-rec', label: rec ? t('Stop recording') : t('Record {n} s', { n: RECORD_SECONDS }), icon: rec ? 'stop' : 'record' }] }] : []),
+      ...(cur3d() ? [{ id: 'media', tools: [captureTool(true)] }] : []),
       { id: 'run', tools: [...(cur3d() ? [{ id: 'p-home', label: t('Reset view'), icon: 'home' }] : []), { id: 'p-info', label: t('Details'), icon: 'info' }, { id: 'p-rerun', label: t('Restart'), primary: true }] },
     ];
   }
@@ -829,17 +823,17 @@ export function productStep(): StepImpl {
     const c = ctx!;
     if (isPhone()) {
       c.shell.toolbar.setGroups(phoneGroups());
-      c.shell.toolbar.setActive(rec ? 'p-rec' : null);
+      c.shell.toolbar.setActive(capRec ? 'p-capture' : null);
       return;
     }
     // ProdCtl option B (DESIGN_V2 §8.4), split by verb: board actions live in the right panel next to readings,
     // the bottom bar keeps only recording (photo / video) next to the view; orbit and restart don't overlap, so they stay
     c.shell.toolbar.setGroups([
       ...(cur3d() ? [{ id: 'nav', tools: [{ id: 'p-orbit', label: t('Rotate'), key: t('Drag') }, { id: 'p-home', label: t('Reset view') }] }] : []),
-      ...(cur3d() ? [{ id: 'media', tools: [{ id: 'p-photo', label: t('Photo') }, { id: 'p-rec', label: rec ? t('Stop recording') : t('Record {n} s', { n: RECORD_SECONDS }) }] }] : []),
+      ...(cur3d() ? [{ id: 'media', tools: [captureTool(false)] }] : []),
       { id: 'run', tools: [{ id: 'p-rerun', label: t('Restart'), primary: true }] },
     ]);
-    c.shell.toolbar.setActive(rec ? 'p-rec' : 'p-orbit');
+    c.shell.toolbar.setActive('p-orbit');
   }
 
   function previewWhy() {
@@ -890,9 +884,10 @@ export function productStep(): StepImpl {
     if (id === 'p-sound') toggleSound();
     else if (id === 'p-heat') toggleHeat();
     else if (id === 'p-home') cur3d()?.resetView();
-    else if (id === 'p-photo') void photo();
-    else if (id === 'p-rec') record();
-    else if (id === 'p-rerun') c.session.reboot();
+    else if (id === 'p-capture') {
+      const h = captureHost();
+      if (h) toggleCapture(h);
+    } else if (id === 'p-rerun') c.session.reboot();
     else if (/^p-(card|ir|cloud|dial|amo)-/.test(id)) HOOKS[c.work.id]?.tool(id, c.session);
     else if (id === 'p-level') {
       if (WORK3D.has(c.work.id)) tiltTo({ pitch: 0, roll: 0, yaw: 0 });
@@ -1216,6 +1211,11 @@ export function productStep(): StepImpl {
       ];
     },
     unmount() {
+      // Before the 3D scenes stop: the capture panel may be recording one of them
+      const h = capHost;
+      capHost = null;
+      capRec = false;
+      if (h) leaveCapture(h);
       unsubs.forEach((u) => u());
       unsubs = [];
       clearInterval(timer);
@@ -1225,7 +1225,6 @@ export function productStep(): StepImpl {
       raf = null;
       [scene3d, lcd3d, work3d, dial3d, amo3d].forEach((x) => x?.stop());
       keypad?.stop();
-      rec?.stop();
       if (ctx) {
         if (ctx.work.id === 'ruler') ctx.session.setDistance(rawCm);
         if (ctx.work.id === 'tilt') ctx.session.setPose(rawPose);

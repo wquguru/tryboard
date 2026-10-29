@@ -77,7 +77,8 @@ export function StageOverlays({ bench }: { bench: boolean }) {
     window.addEventListener("keydown", on);
     return () => window.removeEventListener("keydown", on);
   }, [bench]);
-  if (!bench) return null;
+  // W-03: the product step shares the capture panel (it portals to body), so only that overlay stays mounted
+  if (!bench) return c.overlays.capture ? <div data-overlay="capture" className="contents">{c.overlays.capture}</div> : null;
   const v = actions.view;
   const full = () => {
     const el = document.getElementById("stage");
