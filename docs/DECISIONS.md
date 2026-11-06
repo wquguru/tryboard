@@ -2140,3 +2140,16 @@
 - 决定：sitemap.xml / robots.txt 从 gen_changelog.mjs 挪到 `tools/seo/sitemap.mjs`，在预渲染和 og.mjs 之后按「有 canonical、非 noindex、非跳转」自动收页；`tools/seo_audit.mjs` 最后跑，有违规 exit 2。
 - 理由：零新依赖（react-dom/server 已在 react-dom 里，Vite 已有）；与 S 批「首屏进 HTML、挂载接管」一致。
 - 备选：hydrateRoot（需先消除主题 / 语言差异，否决）；Puppeteer 抓渲染后的 DOM（构建要起浏览器、慢、易抖，否决）；每种语言各出一份预渲染 HTML（属于 S-02 多语言落地页范围，留待 S-02）。
+
+## 2026-11-06 S-02：四语落地页
+- 决定：`index` / `select` 在构建时各写出 `.zh` / `.ja` / `.ko` 三份（`/index.zh` 等，后缀方案沿用 F-12b），每份 `<html lang>`（zh-CN / ja / ko）、title、description、OG、canonical（指向自己）、预渲染正文、JSON-LD（inLanguage、FAQ）都用本语言；四个版本 hreflang 互指，x-default 指英文。`/app` 仍单一 URL，不输出 hreflang（只有一个语言版本，写了反而错）。
+- 决定：`detectLocale` 优先级改为「URL 语言后缀 > `?lang` > localStorage `tb-lang` > navigator > en」。带后缀的地址一律按 URL 挂载，并把该语言写入 localStorage，之后进入实验室等无后缀页面时延续同一语言。`/` 保持原检测逻辑，不按浏览器语言自动跳转（避免搜索引擎爬虫只看到某一种语言、避免用户被强制换页）。
+- 决定：首页 / 选板页的语言切换器 `setLocale` 跳到同页的对应语言地址（`/` ↔ `/index.zh`，`/select` ↔ `/select.zh`，保留查询参数）；其他页面行为不变。静态外壳（licenses / changelog）页眉页脚的「项目」「选板」链接指向本语言的首页 / 选板页。
+- 决定：预渲染每种语言各起一个 Vite SSR server。原因：字符串和 copy.json 查找在模块加载时求值，`moduleGraph.invalidateAll` 后仍残留旧 i18n 实例，四种语言渲染出完全相同的英文。代价是构建多约十几秒。
+- 决定：React 挂载后 main.tsx 用 `t()` 改 document.title，所以 `web/src/i18n/{zh,ja,ko}/site.ts` 中两个页面标题的译文必须与 `tools/seo/copy.json` 一致；prerender 启动每个语言时校验，不一致直接报错。
+- 决定：zh / ja / ko 文案（标题、描述、芯片卡、FAQ）由代理按英文事实翻译，面向创客；关键词「ESP32 在线仿真 / 模拟器」「ESP32 シミュレーター」「ESP32 시뮬레이터」；CJK 描述 ≤ 120 字。未经母语者审校，上线前建议人工过目。
+- 决定：seo_audit 新增检查：hreflang 目标页的 `<html lang>` 必须等于 hreflang 值，x-default 必须是语言版本之一；本地化首页 / 选板页无 JS 文字下限 600 字。
+- 已知限制：本地化页面上 React 内部链接（如卡片进入实验室、首页 → 选板）仍指向英文 URL，由于 localStorage 已记住语言，页面显示正确，但地址不带后缀；留给后续批次。静态页 langScript 按已存语言跳转的旧行为未改。
+- 备选：Accept-Language 服务端重定向（Pages 静态托管做不到且对爬虫不友好，否决）；子目录方案 `/zh/`（与 F-12b 已定的后缀方案冲突，否决）；hydrateRoot（同 S-01，否决）。
+- 走查环境备注：指定端口 5192 已被其他进程占用（非本会话），走查改用 5196。
+- 验收备注：mobile.mjs 新增 6 个本地化页面检查全过；实验室相关 13 项在本机失败（固件串口、示例抽屉、BLE / Wi-Fi 启动、H-32 / H-40 面板高度），用 main 未改动的 dist 跑同样失败 13 项，属环境问题，与 S-02 无关。

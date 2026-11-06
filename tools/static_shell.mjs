@@ -50,10 +50,11 @@ export function fmtMonth(loc, ym, short = false) {
 
 // Header nav link classes match navLink in web/src/ui/site.tsx
 const NAV_LINK = 'rounded-md px-2.5 py-[5px] text-muted hover:bg-field hover:text-fg';
-// Same as SITE_NAV in web/src/ui/links.ts (no .html suffix, DESIGN_V2 §7.2); React pages pick their language themselves
-const NAV = [
-  ['./', 'Projects'],
-  ['./select', 'Pick a board'],
+// Same as SITE_NAV in web/src/ui/links.ts (no .html suffix, DESIGN_V2 §7.2); home and select link the page's own language
+// (S-02 localized addresses), the lab has one address and picks its language itself
+const nav = (loc) => [
+  [loc === 'en' ? './' : pageUrl('index', loc), 'Projects'],
+  [pageUrl('select', loc), 'Pick a board'],
   ['./app?work=blank#bench', 'Lab'],
 ];
 // Static pages listed in the drawer bottom and the footer (same order as SiteFooter), linked in the page's own locale
@@ -78,7 +79,8 @@ const langScript = (base, loc) =>
 export function page({ locale = 'en', base, title, description, css, label, main, head = '', script = '' }) {
   const T = translator(locale);
   const href = pageUrl(base, locale);
-  const brand = `<a class="inline-flex flex-none items-center gap-1.5 max-md:min-h-11 max-md:gap-2" href="./" aria-label="${esc(T('TryBoard home'))}">${LOGO(22).replace('<svg ', '<svg class="max-md:size-[26px]" ')}<b class="text-[14px] max-md:text-[17px]">TryBoard</b><span class="font-mono text-[10px] tracking-[0.08em] text-muted max-md:hidden">TRYBOARD</span><span class="ml-0.5 hidden text-[13px] text-muted max-md:inline">· ${esc(label)}</span></a>`;
+  const HOME = nav(locale)[0][0];
+  const brand = `<a class="inline-flex flex-none items-center gap-1.5 max-md:min-h-11 max-md:gap-2" href="${HOME}" aria-label="${esc(T('TryBoard home'))}">${LOGO(22).replace('<svg ', '<svg class="max-md:size-[26px]" ')}<b class="text-[14px] max-md:text-[17px]">TryBoard</b><span class="font-mono text-[10px] tracking-[0.08em] text-muted max-md:hidden">TRYBOARD</span><span class="ml-0.5 hidden text-[13px] text-muted max-md:inline">· ${esc(label)}</span></a>`;
   const pages = PAGES.map(([b, text]) => [pageUrl(b, locale), esc(T(text))]);
   const bottom = pages
     .map(([h, text]) =>
@@ -124,7 +126,7 @@ export function page({ locale = 'en', base, title, description, css, label, main
    <div class="flex min-h-screen flex-col text-[13px] leading-[1.6]">
     <header class="pg-head sticky top-0 z-[5] flex items-center gap-6 border-b border-line bg-head-bg px-6 py-3.5 backdrop-blur max-md:h-[52px] max-md:gap-2 max-md:py-0 max-md:pr-2 max-md:pl-4">
       ${brand}
-      <nav aria-label="${esc(T('Site'))}" class="flex flex-wrap gap-0.5 max-md:hidden">${NAV.map(([h, text]) => `<a href="${h}" class="${NAV_LINK}">${esc(T(text))}</a>`).join('')}</nav>
+      <nav aria-label="${esc(T('Site'))}" class="flex flex-wrap gap-0.5 max-md:hidden">${nav(locale).map(([h, text]) => `<a href="${h}" class="${NAV_LINK}">${esc(T(text))}</a>`).join('')}</nav>
       <div class="ml-auto flex items-center gap-2 max-md:hidden">
         ${langSelect(locale, T)}
         <button type="button" id="themeBtn" class="theme-btn inline-flex size-8 flex-none cursor-pointer items-center justify-center rounded-md border border-line bg-surface text-fg transition-colors hover:border-hover-line"></button>
@@ -134,10 +136,10 @@ export function page({ locale = 'en', base, title, description, css, label, main
     <!-- Mobile menu drawer: same structure as MobileMenu in web/src/ui/site.tsx (no Radix here; the script below handles open / close, Esc and focus) -->
     <div id="siteDrawer" role="dialog" aria-modal="true" aria-label="${esc(T('Site menu'))}" hidden class="fixed inset-0 z-50 flex flex-col overflow-y-auto bg-bg text-fg animate-[tb-drop_.18s_ease-out] [&[hidden]]:hidden">
       <div class="flex h-[52px] flex-none items-center gap-2 border-b border-line-soft pr-2 pl-4">
-        <a class="inline-flex flex-none items-center gap-2" href="./" aria-label="${esc(T('TryBoard home'))}">${LOGO(26)}<b class="text-[17px]">TryBoard</b><span class="font-mono text-[10px] tracking-[0.08em] text-muted">TRYBOARD</span></a>
+        <a class="inline-flex flex-none items-center gap-2" href="${HOME}" aria-label="${esc(T('TryBoard home'))}">${LOGO(26)}<b class="text-[17px]">TryBoard</b><span class="font-mono text-[10px] tracking-[0.08em] text-muted">TRYBOARD</span></a>
         <button type="button" id="siteClose" aria-label="${esc(T('Close menu'))}" class="ml-auto inline-flex size-11 cursor-pointer items-center justify-center rounded-[10px] hover:bg-field">${ICON('M6 6l12 12M18 6L6 18')}</button>
       </div>
-      <nav aria-label="${esc(T('Site'))}" class="flex flex-col px-4 py-2">${NAV.map(([h, text]) => `<a href="${h}" class="flex h-16 items-center justify-between border-b border-line-soft text-[20px] font-bold text-fg">${esc(T(text))}<span class="text-muted">${ICON('M9 6l6 6-6 6', 18)}</span></a>`).join('')}</nav>
+      <nav aria-label="${esc(T('Site'))}" class="flex flex-col px-4 py-2">${nav(locale).map(([h, text]) => `<a href="${h}" class="flex h-16 items-center justify-between border-b border-line-soft text-[20px] font-bold text-fg">${esc(T(text))}<span class="text-muted">${ICON('M9 6l6 6-6 6', 18)}</span></a>`).join('')}</nav>
       <p class="mx-4 my-3 rounded-xl bg-field p-3.5 text-[13px] leading-[1.6] text-muted">${esc(T('On a phone you can watch, tweak values and press buttons; wiring and swapping firmware work best on a computer.'))}</p>
       <div class="mt-auto flex flex-col gap-1 border-t border-line-soft px-4 pt-4 pb-10">
         <div class="flex min-h-12 items-center justify-between text-[15px]">${esc(T('Dark mode'))}

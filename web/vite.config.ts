@@ -11,15 +11,17 @@ const staticPages = (base: string) =>
 // licenses*.html come from tools/gen_licenses.mjs; changelog*.html from tools/gen_changelog.mjs (web/changelog.yaml, F-12)
 const licenses = staticPages('licenses');
 const changelog = staticPages('changelog');
-// /changelog.zh has a dot, so the dev / preview servers' extensionless -> .html fallback skips it; Pages serves it like /changelog
-const LOCALE_PAGE = /^(\/(?:licenses|changelog)\.(?:zh|ja|ko))(\?.*)?$/;
+// /changelog.zh has a dot, so the dev / preview servers' extensionless -> .html fallback skips it; Pages serves it like /changelog.
+// index / select locale copies (S-02) exist only in dist, so dev serves the English entry and the page reads the suffix itself.
+const LOCALE_PAGE = /^(\/(licenses|changelog|index|select)\.(?:zh|ja|ko))(\.html)?(\?.*)?$/;
 function localePages(): Plugin {
-  const rewrite = (req: { url?: string }, _res: unknown, next: () => void) => {
+  const rewrite = (dev: boolean) => (req: { url?: string }, _res: unknown, next: () => void) => {
     const m = LOCALE_PAGE.exec(req.url ?? '');
-    if (m) req.url = `${m[1]}.html${m[2] ?? ''}`;
+    if (m && dev && (m[2] === 'index' || m[2] === 'select')) req.url = `/${m[2]}.html${m[4] ?? ''}`;
+    else if (m && !m[3]) req.url = `${m[1]}.html${m[4] ?? ''}`;
     next();
   };
-  return { name: 'tb-locale-pages', configureServer: (s) => void s.middlewares.use(rewrite), configurePreviewServer: (s) => void s.middlewares.use(rewrite) };
+  return { name: 'tb-locale-pages', configureServer: (s) => void s.middlewares.use(rewrite(true)), configurePreviewServer: (s) => void s.middlewares.use(rewrite(false)) };
 }
 const DICT = /\/i18n\/(zh|ja|ko)\/(\w+)\.ts$/;
 // Dictionary chunks are named i18n-<locale>-<group> so perf.mjs and the HTML preload can find them (R-20).
@@ -71,7 +73,7 @@ function dictPreload(): Plugin {
           const m = f.match(/^assets\/i18n-(zh|ja|ko)-(\w+)-[^/]*\.js$/);
           if (m) (map[m[1]] ??= {})[m[2]] = `./${f}`;
         }
-        const code = `(function(){try{var m=${JSON.stringify(map)},g=${JSON.stringify(groups.split(/\s+/))},q=new URLSearchParams(location.search).get('lang'),l=q==='en'||m[q]?q:null;if(!l)try{var s=localStorage.getItem('tb-lang');if(s==='en'||m[s])l=s}catch(e){}if(!l)for(var n=navigator.languages||[navigator.language],i=0;i<n.length&&!l;i++){var p=(n[i]||'').toLowerCase().split('-')[0];if(p==='en'||m[p])l=p}var d=m[l];if(d)g.forEach(function(k){if(!d[k])return;var e=document.createElement('link');e.rel='modulepreload';e.crossOrigin='';e.href=d[k];document.head.appendChild(e)})}catch(e){}})()`;
+        const code = `(function(){try{var m=${JSON.stringify(map)},g=${JSON.stringify(groups.split(/\s+/))},u=/\\.(zh|ja|ko)(?:\\.html)?$/.exec(location.pathname),q=new URLSearchParams(location.search).get('lang'),l=u?u[1]:q==='en'||m[q]?q:null;if(!l)try{var s=localStorage.getItem('tb-lang');if(s==='en'||m[s])l=s}catch(e){}if(!l)for(var n=navigator.languages||[navigator.language],i=0;i<n.length&&!l;i++){var p=(n[i]||'').toLowerCase().split('-')[0];if(p==='en'||m[p])l=p}var d=m[l];if(d)g.forEach(function(k){if(!d[k])return;var e=document.createElement('link');e.rel='modulepreload';e.crossOrigin='';e.href=d[k];document.head.appendChild(e)})}catch(e){}})()`;
         return { html, tags: [{ tag: 'script', children: code, injectTo: 'head-prepend' }] };
       },
     },

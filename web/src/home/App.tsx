@@ -13,8 +13,8 @@ import { locale, t } from '../i18n';
 // Crawlable copy (PLAN S-01): the same file feeds the build-time prerender, page titles and JSON-LD, so they cannot drift.
 import seo from '../../../tools/seo/copy.json';
 
-// Chips and FAQ are English until S-02 adds per-locale copy; FAQPage JSON-LD must match this visible text.
-const SEO = (seo as Record<string, typeof seo.en | undefined>)[locale]?.home ?? seo.en.home;
+// Chips and FAQ come from the locale's copy (S-02); FAQPage JSON-LD is built from the same entries, so the text matches.
+const SEO = (seo as unknown as Record<string, { home?: Pick<typeof seo.en.home, 'chips' | 'faq'> } | undefined>)[locale]?.home ?? seo.en.home;
 
 const STEPS: [string, string][] = [
   [t('Shop'), t('Make a parts list and check prices; no need to buy yet')],

@@ -24,9 +24,21 @@ function stored(): Locale | null {
   }
 }
 
-/** Priority: ?lang= (this visit only) > saved choice > browser languages > English. */
+/** Locale named by a localized page address (/index.zh, /select.ja.html; DECISIONS 2026-11-06 S-02), else null. */
+export const urlLocale = (path: string): Locale | null => (/\.(zh|ja|ko)(?:\.html)?$/.exec(path)?.[1] as Locale | undefined) ?? null;
+
+/** Priority: localized address (saved, so links onward keep it) > ?lang= (this visit only) > saved choice > browser languages > English. */
 export function detectLocale(): Locale {
   if (typeof location !== 'undefined') {
+    const u = urlLocale(location.pathname);
+    if (u) {
+      try {
+        localStorage.setItem(KEY, u);
+      } catch {
+        // Private mode or no storage (prerender): the address alone decides.
+      }
+      return u;
+    }
     const q = new URLSearchParams(location.search).get('lang');
     if (isLocale(q)) return q;
   }
@@ -76,6 +88,13 @@ export async function useWorkerLocale(l: Locale) {
   locale = l;
 }
 
+/** Build-time prerender (tools/seo/prerender.mjs) has no DOM: it sets each localized page's language here (S-02). */
+export async function prerenderLocale(l: Locale) {
+  if (hasDom || !isLocale(l)) return;
+  dict = await load(l, GROUPS);
+  locale = l;
+}
+
 const fill = (s: string, vars?: Vars) => (vars ? s.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m)) : s);
 
 /** Translate an English string; `{name}` placeholders are filled from vars. Missing entries fall back to English. */
@@ -95,7 +114,13 @@ export function setLocale(l: Locale) {
   }
   const u = new URL(location.href);
   u.searchParams.delete('lang');
-  if (!stored()) u.searchParams.set('lang', l);
+  // Home and the board advisor have one address per language (S-02): open the sibling, keeping .html when present.
+  const m = /^(.*\/)(index|select)?(?:\.(?:zh|ja|ko))?(\.html)?$/.exec(u.pathname);
+  if (m) {
+    const base = m[2] ?? 'index';
+    u.pathname = l === 'en' && base === 'index' && !m[3] ? m[1] : `${m[1]}${base}${l === 'en' ? '' : `.${l}`}${m[3] ?? ''}`;
+  }
+  if (!stored() && !urlLocale(u.pathname)) u.searchParams.set('lang', l);
   // Same URL with a #fragment (the lab's #bench) is a hash-only navigation and would not reload.
   if (u.href === location.href) location.reload();
   else location.assign(u.toString());

@@ -39,7 +39,7 @@ const d: Dict = {
   "Failed to load: {err}": "불러오기 실패: {err}",
   "ESP32 Simulator Online · Run Real Firmware Free | TryBoard": "ESP32 온라인 시뮬레이터 · 실제 펌웨어 무료 실행 | TryBoard",
   "Lab · TryBoard": "실험대 · TryBoard",
-  "Pick an ESP32 Board for Your Project | TryBoard": "프로젝트에 맞는 ESP32 보드 고르기 | TryBoard",
+  "Pick an ESP32 Board for Your Project | TryBoard": "ESP32 보드 선택 도우미 · 프로젝트에 맞는 칩과 부품 | TryBoard",
   "The other {n} items are fine": "나머지 {n}개 항목은 정상입니다",
   "Raw data": "원시 데이터",
   "{n} results": "결과 {n}건",

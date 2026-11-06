@@ -81,6 +81,31 @@
   Cache-Control: no-cache
 /changelog.ko.xml
   Cache-Control: no-cache
+# S-02 localized home and board advisor pages (prerendered per language at build time)
+/index.zh.html
+  Cache-Control: no-cache
+/index.zh
+  Cache-Control: no-cache
+/index.ja.html
+  Cache-Control: no-cache
+/index.ja
+  Cache-Control: no-cache
+/index.ko.html
+  Cache-Control: no-cache
+/index.ko
+  Cache-Control: no-cache
+/select.zh.html
+  Cache-Control: no-cache
+/select.zh
+  Cache-Control: no-cache
+/select.ja.html
+  Cache-Control: no-cache
+/select.ja
+  Cache-Control: no-cache
+/select.ko.html
+  Cache-Control: no-cache
+/select.ko
+  Cache-Control: no-cache
 /sitemap.xml
   Cache-Control: no-cache
 /robots.txt

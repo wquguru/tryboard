@@ -699,7 +699,7 @@ await page.click('[data-filter="all"]');
 report('Changelog: first entry link tappable', (await tappable('article .cl-cta')) === 'ok', await tappable('article .cl-cta'));
 await page.screenshot({ path: path.join(outDir, 'mobile-changelog.png') });
 // F-12b: locale copies (longer Japanese / Korean labels, CJK dates) keep the page inside 390 px too
-for (const p of ['/changelog.ja', '/licenses.ko']) {
+for (const p of ['/changelog.ja', '/licenses.ko', '/index.zh', '/index.ja', '/index.ko', '/select.zh', '/select.ja', '/select.ko']) {
   await page.goto(`${base}${p}`, { waitUntil: 'load' });
   report(`${p}: localized page served`, await page.evaluate(() => document.documentElement.lang !== 'en' && !!document.querySelector('h1')));
   await stepCheck(p);

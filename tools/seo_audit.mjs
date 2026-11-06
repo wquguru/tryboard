@@ -9,7 +9,9 @@ import { pageInfo } from './seo/sitemap.mjs';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dist = path.resolve(process.argv[2] ?? path.join(root, 'web/dist'));
 // Visible no-JS text floor per page (characters after dropping head / script / style); home was 53 before S-01.
-const MIN_TEXT = { 'index.html': 800 };
+// Localized home / select (S-02) need 600: CJK says the same in fewer characters.
+const MIN_TEXT = { 'index.html': 800, 'select.html': 600 };
+for (const b of ['index', 'select']) for (const l of ['zh', 'ja', 'ko']) MIN_TEXT[`${b}.${l}.html`] = 600;
 
 const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(d, e.name)) : e.name.endsWith('.html') ? [path.join(d, e.name)] : []));
 const decode = (s) => s.replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
@@ -79,6 +81,8 @@ for (const [file, html] of pages) {
         const f = a.href.startsWith(`${SITE}/`) ? fileFor(new URL(a.href).pathname) : null;
         if (!f) errs.push(`hreflang ${a.lang} -> ${a.href} not built`);
         else if (!infoOf.get(f).alternates.some((b) => b.href === c)) errs.push(`hreflang ${a.lang} -> ${a.href} does not link back`);
+        else if (a.lang !== 'x-default' && pages.get(f).match(/<html[^>]*\slang="([^"]*)"/)?.[1] !== a.lang) errs.push(`hreflang ${a.lang} -> ${a.href} whose <html lang> differs`);
+        if (a.lang === 'x-default' && infoOf.get(f) && !infoOf.get(f).alternates.some((b) => b.href === a.href && b.lang !== 'x-default')) errs.push('x-default is not one of the language versions');
       }
     }
     const text = visibleText(html).length;
