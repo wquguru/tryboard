@@ -1,7 +1,7 @@
 // All in-site URLs are built here (DESIGN_V2 §7.2): no .html suffix, servers map /app to app.html; path-style URLs later only touch this file.
 // Always relative ./ because base is './' (pack_artifact bundles and sub-path deploys rely on it).
 
-import { t } from '../i18n';
+import { locale, t } from '../i18n';
 import type { StepId } from '../app/types';
 
 export const HOME = './';
@@ -10,6 +10,10 @@ export const LICENSES = './licenses';
 /** Static changelog page and its Atom feed (F-12, tools/gen_changelog.mjs) */
 export const CHANGELOG = './changelog';
 export const CHANGELOG_FEED = './changelog.xml';
+/** Project and chip pages (S-03, tools/seo/topics.mjs): one static file per language, so links carry the page's own suffix. */
+const sfx = () => (locale === 'en' ? '' : `.${locale}`);
+export const projectsPage = (id?: string) => (id ? `./projects/${id}${sfx()}` : `./projects${sfx()}`);
+export const chipsPage = (id?: string) => (id ? `./chips/${id}${sfx()}` : `./chips${sfx()}`);
 
 /** External project links (header icons, footer). */
 export const GITHUB = 'https://github.com/wquguru/tryboard';

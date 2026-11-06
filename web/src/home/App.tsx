@@ -3,7 +3,7 @@
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { Button } from '../ui/components';
 import { SiteFooter, SiteHeader } from '../ui/site';
-import { BLANK_LAB, HOME, SELECT, SITE_NAV, lab } from '../ui/links';
+import { BLANK_LAB, HOME, SELECT, SITE_NAV, chipsPage, lab, projectsPage } from '../ui/links';
 import { cn } from '../ui/cn';
 import { bomTotal, getTemplate, templatePicks } from '../catalog/templates';
 import { HOME_WORKS } from '../app/works';
@@ -112,7 +112,11 @@ function Chips() {
       <ul className="grid grid-cols-3 gap-4 max-[900px]:grid-cols-1 max-md:gap-2.5">
         {SEO.chips.map((c) => (
           <li key={c.name} className="rounded-xl border border-line bg-surface px-4 py-3.5">
-            <h3 className="text-[16px] font-medium">{c.name}</h3>
+            <h3 className="text-[16px] font-medium">
+              <a className="hover:text-accent-ink hover:underline" href={chipsPage(c.name.toLowerCase())}>
+                {c.name}
+              </a>
+            </h3>
             <span className="font-mono text-[11px] text-muted">{c.core}</span>
             <p className="mt-1.5 text-[12px] leading-[1.5] text-muted">{c.text}</p>
           </li>
@@ -204,6 +208,10 @@ function WorkCard({ w, live, onToggle }: { w: WorkDef; live: boolean; onToggle: 
               {t('Start building')}
             </a>
           </Button>
+          {/* S-03: the work's crawlable page (wiring, parts, what needs hardware); a plain link so the card's own buttons keep working. */}
+          <a data-project className="text-[12px] text-muted hover:text-accent-ink hover:underline max-md:order-last max-md:inline-flex max-md:min-h-11 max-md:items-center" href={projectsPage(w.id)}>
+            {t('Project page')}
+          </a>
           <Button
             type="button"
             data-run={w.id}

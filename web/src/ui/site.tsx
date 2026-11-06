@@ -7,7 +7,7 @@ import { LangSelect } from './lang';
 import { SocialLinks } from './social';
 import { Logo } from './logo';
 import { ThemeSegment } from './theme-segment';
-import { CHANGELOG, CHANGELOG_FEED, HOME, LICENSES } from './links';
+import { CHANGELOG, CHANGELOG_FEED, HOME, LICENSES, chipsPage, projectsPage } from './links';
 import { locale, t } from '../i18n';
 
 const navLink = 'rounded-md px-2.5 py-[5px] text-muted hover:bg-field hover:text-fg';
@@ -122,6 +122,12 @@ export function SiteFooter() {
         <b>{t('TryBoard')}</b>
         {locale === 'zh' && ' TryBoard'}
       </span>
+      <a className="text-fg hover:text-accent-ink max-md:inline-flex max-md:min-h-11 max-md:items-center" href={projectsPage()}>
+        {t('Projects')}
+      </a>
+      <a className="text-fg hover:text-accent-ink max-md:inline-flex max-md:min-h-11 max-md:items-center" href={chipsPage()}>
+        {t('Chips')}
+      </a>
       <a className="text-fg hover:text-accent-ink max-md:inline-flex max-md:min-h-11 max-md:items-center" href={LICENSES}>
         {t('Licenses & credits')}
       </a>

@@ -1,0 +1,906 @@
+{
+  "meta": {
+    "projects": {
+      "weather": {
+        "tags": [
+          "BME280",
+          "SSD1306",
+          "SG90"
+        ]
+      },
+      "spin": {
+        "tags": [
+          "GC9A01",
+          "SG90"
+        ]
+      },
+      "lens": {
+        "tags": [
+          "GC9A01"
+        ]
+      },
+      "lamp": {
+        "tags": [
+          "WS2812B",
+          "EC11"
+        ]
+      },
+      "ruler": {
+        "tags": [
+          "HC-SR04",
+          "SSD1306"
+        ]
+      },
+      "tilt": {
+        "tags": [
+          "QMI8658",
+          "GC9A01"
+        ]
+      },
+      "door": {
+        "tags": [
+          "RC522",
+          "SH1106"
+        ]
+      },
+      "irlamp": {
+        "tags": [
+          "VS1838B",
+          "WS2812B"
+        ]
+      },
+      "cloud": {
+        "tags": [
+          "AHT20",
+          "Wi-Fi",
+          "MQTT"
+        ]
+      },
+      "dialtimer": {
+        "tags": [
+          "M5Stack Dial",
+          "GC9A01"
+        ]
+      },
+      "amoclock": {
+        "tags": [
+          "CO5300",
+          "PCF85063",
+          "BLE"
+        ],
+        "ble": true
+      },
+      "usbkey": {
+        "tags": [
+          "USB HID"
+        ]
+      }
+    },
+    "chips": {
+      "esp32-c3": {
+        "id": "esp32c3",
+        "name": "ESP32-C3"
+      },
+      "esp32-s3": {
+        "id": "esp32s3",
+        "name": "ESP32-S3"
+      },
+      "esp32": {
+        "id": "esp32",
+        "name": "ESP32"
+      }
+    }
+  },
+  "en": {
+    "list": {
+      "sep": ", ",
+      "last": " and ",
+      "period": ".",
+      "colon": ": "
+    },
+    "pins": {
+      "棕 GND": "Brown GND",
+      "红 VCC": "Red VCC",
+      "橙 PWM": "Orange PWM",
+      "长脚 +": "Long leg +",
+      "短脚 -": "Short leg −"
+    },
+    "ui": {
+      "projects": "Projects",
+      "chips": "Chips",
+      "openLab": "Open in the lab",
+      "seeParts": "See the parts list",
+      "lede2": "Below are the wiring and parts list for the {board}, and what the simulator can and cannot show you before you buy anything.",
+      "wiringTitle": "Wiring",
+      "wiringIntro": "Every connection the lab wires up for this project. On a phone, swipe the table sideways.",
+      "thPart": "Part",
+      "thPin": "Pin",
+      "thNet": "Connects to",
+      "noWiring": "Nothing to wire: the {board} has everything this project needs on the board.",
+      "partsTitle": "Parts list",
+      "required": "Needed",
+      "suggested": "Suggested",
+      "qty": "× {n}",
+      "tierTitle": "What the simulation proves",
+      "tierSim": "Simulated",
+      "tierSimText": "These parts run on models checked by acceptance firmware: {parts}.",
+      "tierEst": "Estimated",
+      "tierEstParts": "{parts}: approximate models (size, fit or behaviour).",
+      "tierEstPower": "Current draw and supply figures come from an electrical model whose parameters are estimates.",
+      "tierEstBle": "Bluetooth is a behavioural model with no reference implementation to compare against.",
+      "tierHw": "Needs real hardware",
+      "tierHwParts": "{parts}: no simulation model, so check these on the bench.",
+      "tierHwWifi": "Wi-Fi traffic goes to a virtual network in the browser; range and signal strength are not simulated.",
+      "tierHwAll": "Nothing in TryBoard has been calibrated on a real board yet, so timing and analog readings may differ on yours.",
+      "checkpointsTitle": "Checkpoints in the lab",
+      "checkpointsIntro": "The lab walks the {name} in {n} steps; each one is judged from what the simulated firmware does.",
+      "faqTitle": "Frequently asked questions",
+      "relatedTitle": "Related",
+      "sameChip": "More {chip} projects",
+      "chipLink": "What the {chip} simulation covers",
+      "allProjects": "All projects",
+      "allChips": "All chips",
+      "projectsOn": "Projects on the {chip}",
+      "noProjects": "No guided project uses this chip yet. The lab's example library has ESP32 hello, blink and Wi-Fi examples, and you can load your own build.",
+      "openBlank": "Open the lab",
+      "simTitle": "Simulated and checked",
+      "estTitle": "Behavioural or estimated",
+      "hwTitle": "Needs real hardware",
+      "nProjects": "{n} projects",
+      "tierSimNone": "No part in this list has a model checked by acceptance firmware yet; each lab checkpoint is still judged from what the simulated firmware does.",
+      "crumbs": "Breadcrumb"
+    },
+    "project": {
+      "h1": "{chip} {name} with {parts}",
+      "h1Bare": "{chip} {name}",
+      "desc": [
+        "{name}: {blurb}. Try it free on a simulated {chip} in your browser, with wiring, parts list and firmware.",
+        "{blurb}. Try it free on a simulated {chip} in your browser, with wiring, parts list and firmware.",
+        "{blurb}. Try it free on a simulated {chip} in your browser.",
+        "{blurb}.",
+        "Build the {name} on a simulated {chip}: wiring, parts list and firmware in your browser."
+      ],
+      "q1": "Can I try the {name} without buying the parts?",
+      "a1": "Yes. Open it in the lab and the simulator runs the project's firmware on a virtual {chip} with these parts wired up, free and in your browser. Buy the parts once it does what you want.",
+      "q2": "Which pins does the {name} use?",
+      "a2none": "None: there is nothing to wire, everything is on the {board}.",
+      "q3": "What can the simulation not tell me about the {name}?"
+    },
+    "projectsIndex": {
+      "title": "ESP32 Project Ideas to Simulate in Your Browser | TryBoard",
+      "description": "Twelve ESP32-C3 and ESP32-S3 projects with wiring, parts lists and firmware you can run in a browser simulator before you buy a single part.",
+      "h1": "ESP32 projects you can simulate before you buy",
+      "intro": "Each project below runs real firmware on a simulated board in the lab: wire it, press the buttons, change the temperature, and see what the screen, LEDs and serial port do. Every page lists the wiring, the parts with the reason for each, and which results only real hardware can confirm."
+    },
+    "chipsIndex": {
+      "title": "ESP32-C3, ESP32-S3 and ESP32 in the Simulator | TryBoard",
+      "description": "Which peripherals TryBoard simulates on the ESP32-C3, ESP32-S3 and classic ESP32, what is only estimated, and what still needs a real board.",
+      "h1": "ESP32 chips in the simulator",
+      "intro": "TryBoard runs compiled firmware instruction by instruction on three chips. Each chip page lists the peripherals checked by acceptance firmware, the parts that are behavioural or estimated, and what you still have to try on a real board."
+    },
+    "chips": {
+      "esp32-c3": {
+        "core": "RISC-V RV32IMC, single core",
+        "title": "ESP32-C3 Simulator: Peripherals and Limits | TryBoard",
+        "description": "Run ESP32-C3 firmware in your browser: GPIO, PWM, ADC, RMT, I2C, SPI displays, I2S, Wi-Fi and BLE, with what still needs a real board.",
+        "h1": "ESP32-C3 simulator: what runs and what needs a board",
+        "intro": "The ESP32-C3 is the most complete chip in TryBoard. Its RISC-V core passes the riscv-tests rv32ui, rv32um and rv32uc suites, FreeRTOS scheduling and delays match Espressif's QEMU, and each peripheral below is checked by acceptance firmware built with ESP-IDF.",
+        "sim": [
+          "GPIO input, output and interrupts, UART, system and general-purpose timers",
+          "LEDC PWM with hardware fades and servo pulses; ADC with the ESP-IDF calibration curve",
+          "RMT transmit and receive: WS2812 LED strips and HC-SR04 ultrasonic echoes",
+          "I2C master with SSD1306 and SH1106 OLEDs, BME280, AHT20, INA219 and DS3231; DHT11 and DS18B20 drivers",
+          "SPI with DMA: GC9A01, ILI9341 and ST7789 displays and the RC522 RFID reader",
+          "I2S audio out to a MAX98357A speaker amplifier",
+          "Wi-Fi station on open and WPA2-PSK networks, SoftAP provisioning with a virtual phone, HTTP and MQTT on a virtual network",
+          "SHA and AES accelerators; the official MicroPython 1.29 build boots to its REPL"
+        ],
+        "est": [
+          "BLE peripherals (NimBLE and Bluedroid) with a virtual phone: behavioural model, no reference to compare against",
+          "Board power, regulator and servo current: electrical model with estimated parameters"
+        ],
+        "hw": [
+          "Nothing has been calibrated on a real board yet",
+          "Radio range, signal strength and antenna placement",
+          "Timing-sensitive bit-banged code: the lab flags it and asks you to confirm on hardware",
+          "I2C slave mode, 10-bit addresses and clock stretching are not modelled"
+        ],
+        "faq": [
+          {
+            "q": "Can TryBoard run my ESP32-C3 firmware?",
+            "a": "Yes, if it is an ESP-IDF or Arduino-ESP32 build: load its flash.bin, or a merged image starting at 0x0, in the lab. Code that relies on something listed under real hardware will not behave as it does on a board."
+          },
+          {
+            "q": "How accurate is the ESP32-C3 simulation?",
+            "a": "The CPU passes the RISC-V rv32ui, rv32um and rv32uc test suites and driver output is compared with Espressif's QEMU where it models the peripheral. Nothing has been calibrated on a real board yet, so treat timing, power and radio results as estimates."
+          }
+        ]
+      },
+      "esp32-s3": {
+        "core": "Xtensa LX7, dual core, PSRAM",
+        "title": "ESP32-S3 Simulator: USB, Displays and Limits | TryBoard",
+        "description": "Run ESP32-S3 firmware in your browser: dual core, PSRAM, USB HID, round and AMOLED displays, IMUs, touch, I2S, Wi-Fi and BLE, and what needs a board.",
+        "h1": "ESP32-S3 simulator: what runs and what needs a board",
+        "intro": "Most TryBoard projects use the ESP32-S3. Both Xtensa LX7 cores run with the FPU and octal PSRAM, the chip boots through its real ROM, and each peripheral below is checked by acceptance firmware built with ESP-IDF or Arduino-ESP32.",
+        "sim": [
+          "Dual-core Xtensa LX7 with FPU, octal PSRAM (N16R8) and software reset",
+          "GPIO, UART, timers, LEDC PWM and the SAR ADC",
+          "RMT transmit and receive (WS2812 strips, HC-SR04) and the pulse counter with an EC11 encoder",
+          "I2C with MPU6050 and QMI8658 IMUs, CST816S, FT6236 and CST9220 touch panels, AXP2101 power management and PCF85063 RTC",
+          "SPI with DMA: GC9A01 round LCD, CO5300 AMOLED and LVGL 9.2",
+          "USB OTG device: HID keyboard and CDC serial seen by a virtual computer",
+          "I2S: MAX98357A speaker amplifier and INMP441 microphone",
+          "Wi-Fi station on open and WPA2-PSK networks, SoftAP provisioning, and BLE with NimBLE"
+        ],
+        "est": [
+          "I2C cable length and Wi-Fi antenna blockage: estimates, not measurements",
+          "Board power, regulator and servo current: electrical model with estimated parameters"
+        ],
+        "hw": [
+          "Nothing has been calibrated on a real board yet",
+          "Radio range and signal strength",
+          "Cameras: boards with a camera are recognised, but no image is produced",
+          "eFuse is read-only"
+        ],
+        "faq": [
+          {
+            "q": "Can TryBoard run my ESP32-S3 firmware?",
+            "a": "Yes, if it is an ESP-IDF or Arduino-ESP32 build: load its flash.bin, or a merged image starting at 0x0, in the lab. Code that relies on something listed under real hardware will not behave as it does on a board."
+          },
+          {
+            "q": "Does the ESP32-S3 simulation support USB?",
+            "a": "Yes for device mode: firmware that acts as a USB HID keyboard or a CDC serial port enumerates on a virtual computer in the browser, which types the keys or shows the serial text."
+          }
+        ]
+      },
+      "esp32": {
+        "core": "Xtensa LX6, dual core",
+        "title": "Classic ESP32 Simulator: Wi-Fi, I2C and Limits | TryBoard",
+        "description": "Run classic ESP32 firmware in your browser: GPIO, PWM, I2C, RMT, SPI displays, I2S and Wi-Fi, and what needs a real board, like DAC and classic Bluetooth.",
+        "h1": "Classic ESP32 simulator: what runs and what needs a board",
+        "intro": "The original dual-core ESP32 shares its Xtensa core with the S3 in TryBoard. The hello example boots with output matching Espressif's QEMU line by line, and each peripheral below is checked by acceptance firmware built with ESP-IDF.",
+        "sim": [
+          "Dual-core Xtensa LX6 booting through the first-generation ROM, with FreeRTOS on both cores",
+          "GPIO output, UART0 and LEDC PWM with hardware fades",
+          "I2C with SSD1306 and BME280",
+          "Wi-Fi on open and WPA2-PSK networks with HTTP; hardware SHA and AES",
+          "RMT transmit (WS2812) and receive with carrier (NEC infrared)",
+          "SPI with DMA for SPI LCDs, I2S tone output, PDM microphone, ADC1 and quad PSRAM"
+        ],
+        "est": [
+          "BLE (NimBLE and Bluedroid): behavioural model, no reference to compare against",
+          "Wi-Fi has no QEMU reference; it shares the MAC model with the C3 and S3"
+        ],
+        "hw": [
+          "Nothing has been calibrated on a real board yet",
+          "DAC and the Hall sensor are not modelled",
+          "Classic Bluetooth (BR/EDR, SPP, A2DP) is not modelled"
+        ],
+        "faq": [
+          {
+            "q": "Can TryBoard run my classic ESP32 firmware?",
+            "a": "Yes, if it is an ESP-IDF or Arduino-ESP32 build: load its flash.bin, or a merged image starting at 0x0, in the lab. Code that needs the DAC, the Hall sensor or classic Bluetooth will not behave as it does on a board."
+          },
+          {
+            "q": "Does Wi-Fi work on the simulated classic ESP32?",
+            "a": "Yes. It joins open and WPA2-PSK networks on a virtual network and fetches pages over HTTP. Espressif's QEMU has no Wi-Fi for this chip, so there is no reference run, and nothing is calibrated on a real board."
+          }
+        ]
+      }
+    },
+    "via": {
+      "divider": "via a voltage divider",
+      "level-shifter": "via a level shifter",
+      "transistor": "via a transistor"
+    }
+  },
+  "zh": {
+    "list": {
+      "sep": "、",
+      "last": "、",
+      "period": "。",
+      "colon": "："
+    },
+    "pins": {
+      "棕 GND": "棕 GND",
+      "红 VCC": "红 VCC",
+      "橙 PWM": "橙 PWM",
+      "长脚 +": "长脚 +",
+      "短脚 -": "短脚 −"
+    },
+    "ui": {
+      "projects": "作品",
+      "chips": "芯片",
+      "openLab": "在实验台打开",
+      "seeParts": "看零件清单",
+      "lede2": "下面是 {board} 的接线表和零件清单，以及买零件之前仿真能告诉你什么、不能告诉你什么。",
+      "wiringTitle": "接线表",
+      "wiringIntro": "实验台为这个作品接好的每一根线。手机上可以左右滑动表格。",
+      "thPart": "零件",
+      "thPin": "引脚",
+      "thNet": "接到",
+      "noWiring": "不用接线：这个作品需要的东西 {board} 板上都有。",
+      "partsTitle": "零件清单",
+      "required": "必需",
+      "suggested": "建议",
+      "qty": "× {n}",
+      "tierTitle": "仿真能证明什么",
+      "tierSim": "仿真验证",
+      "tierSimText": "这些零件跑在经过验收固件检查的模型上：{parts}。",
+      "tierEst": "估算",
+      "tierEstParts": "{parts}：近似模型（尺寸、装配或行为）。",
+      "tierEstPower": "电流和供电数字来自电气模型，参数都是估算的。",
+      "tierEstBle": "蓝牙是行为模型，没有参考实现可以对照。",
+      "tierHw": "必须上真机",
+      "tierHwParts": "{parts}：没有仿真模型，要在实物上确认。",
+      "tierHwWifi": "Wi-Fi 连的是浏览器里的虚拟网络，不仿真信号距离和强度。",
+      "tierHwAll": "TryBoard 还没有在真机上校准过，时序和模拟量读数在你的板子上可能不同。",
+      "checkpointsTitle": "实验台里的关卡",
+      "checkpointsIntro": "实验台把{name}分成 {n} 步，每一步都按仿真固件的实际表现判定。",
+      "faqTitle": "常见问题",
+      "relatedTitle": "相关链接",
+      "sameChip": "更多 {chip} 作品",
+      "chipLink": "{chip} 仿真覆盖了什么",
+      "allProjects": "全部作品",
+      "allChips": "全部芯片",
+      "projectsOn": "用 {chip} 的作品",
+      "noProjects": "还没有引导式作品用这颗芯片。实验台的示例库里有 ESP32 的 hello、blink 和 Wi-Fi 示例，也可以载入你自己编译的固件。",
+      "openBlank": "打开实验台",
+      "simTitle": "已仿真并验证",
+      "estTitle": "行为模拟或估算",
+      "hwTitle": "必须上真机",
+      "nProjects": "{n} 个作品",
+      "tierSimNone": "这份清单里还没有经过验收固件检查的零件模型；实验台的每个关卡仍按仿真固件的实际表现判定。",
+      "crumbs": "页面路径"
+    },
+    "project": {
+      "h1": "{chip} {name}（{parts}）",
+      "h1Bare": "{chip} {name}",
+      "desc": [
+        "{name}：{blurb}。在浏览器里用仿真 {chip} 免费试做，附接线表、零件清单和固件。",
+        "{blurb}。在浏览器里用仿真 {chip} 免费试做，附接线表、零件清单和固件。",
+        "{blurb}。在浏览器里用仿真 {chip} 免费试做。",
+        "{blurb}。",
+        "在浏览器里用仿真 {chip} 做{name}：接线、零件清单和固件。"
+      ],
+      "q1": "不买零件能先试{name}吗？",
+      "a1": "可以。在实验台打开它，模拟器会在虚拟 {chip} 上运行这个作品的固件，零件都按上表接好，免费、在浏览器里运行。效果满意了再买零件。",
+      "q2": "{name}用了哪些引脚？",
+      "a2none": "不用接线，所有东西都在 {board} 上。",
+      "q3": "关于{name}，仿真不能告诉我什么？"
+    },
+    "projectsIndex": {
+      "title": "ESP32 作品：买零件前先在浏览器里仿真 | TryBoard",
+      "description": "十二个 ESP32-C3 和 ESP32-S3 作品，附接线表、零件清单和固件，买零件之前就能在浏览器里仿真运行。",
+      "h1": "买零件之前，先仿真这些 ESP32 作品",
+      "intro": "下面每个作品都在实验台里的仿真开发板上运行真实固件：接线、按按钮、改温度，看屏幕、LED 和串口有什么反应。每个作品页都列出接线、每个零件为什么要买，以及哪些结果只有真机才能确认。"
+    },
+    "chipsIndex": {
+      "title": "ESP32 芯片仿真支持一览 | TryBoard",
+      "description": "TryBoard 在 ESP32-C3、ESP32-S3 和经典 ESP32 上仿真了哪些外设，哪些只是估算，哪些还要真机。",
+      "h1": "模拟器支持的 ESP32 芯片",
+      "intro": "TryBoard 在三颗芯片上逐条指令运行编译好的固件。每个芯片页列出经过验收固件检查的外设、行为模拟或估算的部分，以及仍要在真机上试的事项。"
+    },
+    "chips": {
+      "esp32-c3": {
+        "core": "RISC-V RV32IMC，单核",
+        "title": "ESP32-C3 仿真：外设与限制 | TryBoard",
+        "description": "在浏览器里运行 ESP32-C3 固件：GPIO、PWM、ADC、RMT、I2C、SPI 屏、I2S、Wi-Fi 和 BLE，以及哪些还要真机。",
+        "h1": "ESP32-C3 模拟器：能跑什么，什么要真机",
+        "intro": "ESP32-C3 是 TryBoard 里最完整的芯片。RISC-V 核通过 riscv-tests 的 rv32ui、rv32um、rv32uc 全部用例，FreeRTOS 调度和延时与乐鑫 QEMU 一致，下面每个外设都有用 ESP-IDF 编译的验收固件检查。",
+        "sim": [
+          "GPIO 输入、输出和中断，UART，系统定时器和通用定时器",
+          "LEDC PWM（硬件渐变、舵机脉冲）；ADC 按 ESP-IDF 校准曲线换算",
+          "RMT 发送和接收：WS2812 灯带、HC-SR04 超声波回波",
+          "I2C 主机，接 SSD1306 / SH1106 OLED、BME280、AHT20、INA219、DS3231；DHT11 和 DS18B20 驱动",
+          "SPI + DMA：GC9A01、ILI9341、ST7789 屏和 RC522 RFID 读卡器",
+          "I2S 音频输出到 MAX98357A 功放",
+          "Wi-Fi 连开放和 WPA2-PSK 网络、SoftAP 加虚拟手机配网、虚拟网络上的 HTTP 和 MQTT",
+          "SHA、AES 加速器；官方 MicroPython 1.29 能启动到 REPL"
+        ],
+        "est": [
+          "BLE 外设（NimBLE、Bluedroid）配虚拟手机：行为模拟，没有参考可对照",
+          "开发板供电、稳压和舵机电流：电气模型，参数为估算"
+        ],
+        "hw": [
+          "还没有在真机上校准过",
+          "无线距离、信号强度和天线摆放",
+          "时序敏感的位拨代码：实验台会标出来，请你在真机上确认",
+          "I2C 从机模式、10 位地址和时钟延展没有建模"
+        ],
+        "faq": [
+          {
+            "q": "TryBoard 能运行我的 ESP32-C3 固件吗？",
+            "a": "能，只要是 ESP-IDF 或 Arduino-ESP32 编译的：在实验台载入 flash.bin，或从 0x0 开始的合并镜像。依赖「必须上真机」那些功能的代码，行为不会和真板子一样。"
+          },
+          {
+            "q": "ESP32-C3 仿真有多准？",
+            "a": "CPU 通过 RISC-V 的 rv32ui、rv32um、rv32uc 测试集，乐鑫 QEMU 有模型的外设会对照驱动输出。目前还没有在真机上校准，时序、功耗和无线结果请当作估算。"
+          }
+        ]
+      },
+      "esp32-s3": {
+        "core": "Xtensa LX7，双核，PSRAM",
+        "title": "ESP32-S3 仿真：USB、屏幕与限制 | TryBoard",
+        "description": "在浏览器里运行 ESP32-S3 固件：双核、PSRAM、USB HID、圆屏和 AMOLED、IMU、触摸、I2S、Wi-Fi、BLE，以及哪些要真机。",
+        "h1": "ESP32-S3 模拟器：能跑什么，什么要真机",
+        "intro": "TryBoard 的大多数作品用 ESP32-S3。两个 Xtensa LX7 核都在运行，带 FPU 和八线 PSRAM，芯片经真实 ROM 启动，下面每个外设都有用 ESP-IDF 或 Arduino-ESP32 编译的验收固件检查。",
+        "sim": [
+          "双核 Xtensa LX7，带 FPU、八线 PSRAM（N16R8）和软件复位",
+          "GPIO、UART、定时器、LEDC PWM 和 SAR ADC",
+          "RMT 发送和接收（WS2812 灯带、HC-SR04），脉冲计数器接 EC11 编码器",
+          "I2C 接 MPU6050 / QMI8658 IMU、CST816S / FT6236 / CST9220 触摸、AXP2101 电源管理和 PCF85063 RTC",
+          "SPI + DMA：GC9A01 圆屏、CO5300 AMOLED 和 LVGL 9.2",
+          "USB OTG 设备：虚拟电脑识别的 HID 键盘和 CDC 串口",
+          "I2S：MAX98357A 功放和 INMP441 麦克风",
+          "Wi-Fi 连开放和 WPA2-PSK 网络、SoftAP 配网，以及 NimBLE 蓝牙"
+        ],
+        "est": [
+          "I2C 线长和 Wi-Fi 天线遮挡：估算，不是实测",
+          "开发板供电、稳压和舵机电流：电气模型，参数为估算"
+        ],
+        "hw": [
+          "还没有在真机上校准过",
+          "无线距离和信号强度",
+          "摄像头：能识别带摄像头的板子，但不出图像",
+          "eFuse 只读"
+        ],
+        "faq": [
+          {
+            "q": "TryBoard 能运行我的 ESP32-S3 固件吗？",
+            "a": "能，只要是 ESP-IDF 或 Arduino-ESP32 编译的：在实验台载入 flash.bin，或从 0x0 开始的合并镜像。依赖「必须上真机」那些功能的代码，行为不会和真板子一样。"
+          },
+          {
+            "q": "ESP32-S3 仿真支持 USB 吗？",
+            "a": "支持设备模式：做成 USB HID 键盘或 CDC 串口的固件，会被浏览器里的虚拟电脑识别，按键会打出字，串口文字也会显示出来。"
+          }
+        ]
+      },
+      "esp32": {
+        "core": "Xtensa LX6，双核",
+        "title": "经典 ESP32 仿真：Wi-Fi 与限制 | TryBoard",
+        "description": "在浏览器里运行经典 ESP32 固件：GPIO、PWM、I2C、RMT、SPI 屏、I2S 和 Wi-Fi，以及 DAC、经典蓝牙等还要真机的部分。",
+        "h1": "经典 ESP32 模拟器：能跑什么，什么要真机",
+        "intro": "在 TryBoard 里，初代双核 ESP32 和 S3 共用 Xtensa 核。hello 示例启动输出与乐鑫 QEMU 逐行一致，下面每个外设都有用 ESP-IDF 编译的验收固件检查。",
+        "sim": [
+          "双核 Xtensa LX6，经一代 ROM 启动，两个核都跑 FreeRTOS",
+          "GPIO 输出、UART0 和 LEDC PWM 硬件渐变",
+          "I2C 接 SSD1306 和 BME280",
+          "Wi-Fi 连开放和 WPA2-PSK 网络并访问 HTTP；硬件 SHA、AES",
+          "RMT 发送（WS2812）和带载波接收（NEC 红外）",
+          "SPI + DMA 驱动 SPI 屏，I2S 音调输出、PDM 麦克风、ADC1 和四线 PSRAM"
+        ],
+        "est": [
+          "BLE（NimBLE、Bluedroid）：行为模拟，没有参考可对照",
+          "Wi-Fi 没有 QEMU 对照，与 C3、S3 共用 MAC 模型"
+        ],
+        "hw": [
+          "还没有在真机上校准过",
+          "DAC 和霍尔传感器没有建模",
+          "经典蓝牙（BR/EDR、SPP、A2DP）没有建模"
+        ],
+        "faq": [
+          {
+            "q": "TryBoard 能运行我的经典 ESP32 固件吗？",
+            "a": "能，只要是 ESP-IDF 或 Arduino-ESP32 编译的：在实验台载入 flash.bin，或从 0x0 开始的合并镜像。用到 DAC、霍尔传感器或经典蓝牙的代码，行为不会和真板子一样。"
+          },
+          {
+            "q": "仿真的经典 ESP32 能用 Wi-Fi 吗？",
+            "a": "能。它会连上虚拟网络里的开放或 WPA2-PSK 热点，并通过 HTTP 取网页。乐鑫 QEMU 没有这颗芯片的 Wi-Fi，所以没有参考运行结果，也没有在真机上校准。"
+          }
+        ]
+      }
+    },
+    "via": {
+      "divider": "经分压电阻",
+      "level-shifter": "经电平转换",
+      "transistor": "经三极管"
+    }
+  },
+  "ja": {
+    "list": {
+      "sep": "、",
+      "last": "、",
+      "period": "。",
+      "colon": "："
+    },
+    "pins": {
+      "棕 GND": "茶 GND",
+      "红 VCC": "赤 VCC",
+      "橙 PWM": "橙 PWM",
+      "长脚 +": "長い脚 +",
+      "短脚 -": "短い脚 −"
+    },
+    "ui": {
+      "projects": "作品",
+      "chips": "チップ",
+      "openLab": "ラボで開く",
+      "seeParts": "部品リストを見る",
+      "lede2": "以下は {board} の配線表と部品リスト、そして部品を買う前にシミュレーターで分かることと分からないことです。",
+      "wiringTitle": "配線表",
+      "wiringIntro": "ラボがこの作品のためにつなぐ配線のすべてです。スマートフォンでは表を横にスワイプできます。",
+      "thPart": "部品",
+      "thPin": "ピン",
+      "thNet": "接続先",
+      "noWiring": "配線は不要です。この作品に必要なものは {board} にすべて載っています。",
+      "partsTitle": "部品リスト",
+      "required": "必須",
+      "suggested": "おすすめ",
+      "qty": "× {n}",
+      "tierTitle": "シミュレーションで確かめられること",
+      "tierSim": "シミュレーション検証済み",
+      "tierSimText": "これらの部品は受け入れテスト用ファームウェアで確認したモデルで動きます：{parts}。",
+      "tierEst": "推定",
+      "tierEstParts": "{parts}：近似モデルです（寸法、組み付け、動作）。",
+      "tierEstPower": "消費電流と電源の数値は電気モデルによるもので、パラメーターは推定値です。",
+      "tierEstBle": "Bluetooth は動作モデルで、照合できる参照実装はありません。",
+      "tierHw": "実機が必要",
+      "tierHwParts": "{parts}：シミュレーションモデルがないため、実物で確認してください。",
+      "tierHwWifi": "Wi-Fi はブラウザー内の仮想ネットワークにつながります。通信距離や電波の強さはシミュレートしません。",
+      "tierHwAll": "TryBoard はまだ実機で校正していないため、タイミングやアナログの読み取り値はお手元のボードと異なる場合があります。",
+      "checkpointsTitle": "ラボのチェックポイント",
+      "checkpointsIntro": "ラボでは{name}を {n} ステップで進め、各ステップをシミュレートしたファームウェアの実際の動きで判定します。",
+      "faqTitle": "よくある質問",
+      "relatedTitle": "関連リンク",
+      "sameChip": "{chip} の作品をもっと見る",
+      "chipLink": "{chip} シミュレーションの対応範囲",
+      "allProjects": "すべての作品",
+      "allChips": "すべてのチップ",
+      "projectsOn": "{chip} を使う作品",
+      "noProjects": "このチップを使うガイド付き作品はまだありません。ラボのサンプル集には ESP32 の hello、blink、Wi-Fi のサンプルがあり、自分でビルドしたファームウェアも読み込めます。",
+      "openBlank": "ラボを開く",
+      "simTitle": "シミュレーション済み・検証済み",
+      "estTitle": "動作モデルまたは推定",
+      "hwTitle": "実機が必要",
+      "nProjects": "{n} 作品",
+      "tierSimNone": "このリストには、受け入れテスト用ファームウェアで確認したモデルの部品はまだありません。ラボの各チェックポイントは、シミュレートしたファームウェアの実際の動きで判定します。",
+      "crumbs": "パンくずリスト"
+    },
+    "project": {
+      "h1": "{chip} {name}（{parts}）",
+      "h1Bare": "{chip} {name}",
+      "desc": [
+        "{name}：{blurb}。ブラウザーのシミュレート {chip} で無料で試せます。配線表、部品リスト、ファームウェア付き。",
+        "{blurb}。ブラウザーのシミュレート {chip} で無料で試せます。配線表、部品リスト、ファームウェア付き。",
+        "{blurb}。ブラウザーのシミュレート {chip} で無料で試せます。",
+        "{blurb}。",
+        "ブラウザーのシミュレート {chip} で{name}を作る：配線、部品リスト、ファームウェア。"
+      ],
+      "q1": "部品を買わずに{name}を試せますか？",
+      "a1": "はい。ラボで開くと、シミュレーターがこの作品のファームウェアを仮想 {chip} 上で実行し、部品も表のとおりに配線されます。ブラウザーで無料で動きます。思いどおりに動いてから部品を買ってください。",
+      "q2": "{name}はどのピンを使いますか？",
+      "a2none": "配線はありません。必要なものはすべて {board} に載っています。",
+      "q3": "{name}について、シミュレーションで分からないことは？"
+    },
+    "projectsIndex": {
+      "title": "ESP32 作品集：買う前に試せる | TryBoard",
+      "description": "ESP32-C3 と ESP32-S3 の 12 作品。配線表、部品リスト、ファームウェア付きで、部品を買う前にブラウザーでシミュレートできます。",
+      "h1": "買う前にシミュレートできる ESP32 作品",
+      "intro": "下の各作品は、ラボのシミュレートしたボード上で実際のファームウェアを動かします。配線し、ボタンを押し、温度を変えて、画面や LED、シリアルがどう反応するかを確かめられます。各作品ページには配線、部品ごとの理由、実機でしか確かめられない結果を載せています。"
+    },
+    "chipsIndex": {
+      "title": "ESP32 チップのシミュレーター対応 | TryBoard",
+      "description": "TryBoard が ESP32-C3、ESP32-S3、無印 ESP32 でシミュレートする周辺機能、推定にとどまるもの、実機が必要なもの。",
+      "h1": "シミュレーター対応の ESP32 チップ",
+      "intro": "TryBoard は 3 種類のチップでビルド済みファームウェアを 1 命令ずつ実行します。各チップのページには、受け入れテスト用ファームウェアで確認した周辺機能、動作モデルや推定にとどまる部分、実機で試す必要があることを載せています。"
+    },
+    "chips": {
+      "esp32-c3": {
+        "core": "RISC-V RV32IMC、シングルコア",
+        "title": "ESP32-C3 の対応機能と制限 | TryBoard",
+        "description": "ESP32-C3 のファームウェアをブラウザーで実行：GPIO、PWM、ADC、RMT、I2C、SPI 画面、I2S、Wi-Fi、BLE と実機が必要な点。",
+        "h1": "ESP32-C3 シミュレーター：動くものと実機が必要なもの",
+        "intro": "ESP32-C3 は TryBoard で最も対応が進んだチップです。RISC-V コアは riscv-tests の rv32ui、rv32um、rv32uc をすべて通過し、FreeRTOS のスケジューリングと遅延は Espressif の QEMU と一致します。以下の周辺機能はそれぞれ ESP-IDF でビルドした受け入れテスト用ファームウェアで確認しています。",
+        "sim": [
+          "GPIO の入出力と割り込み、UART、システムタイマーと汎用タイマー",
+          "LEDC PWM（ハードウェアフェード、サーボパルス）、ESP-IDF の校正カーブによる ADC",
+          "RMT の送受信：WS2812 LED テープ、HC-SR04 超音波のエコー",
+          "I2C マスター：SSD1306 / SH1106 OLED、BME280、AHT20、INA219、DS3231、DHT11 と DS18B20 のドライバー",
+          "SPI と DMA：GC9A01、ILI9341、ST7789 ディスプレイと RC522 RFID リーダー",
+          "MAX98357A アンプへの I2S 音声出力",
+          "オープンと WPA2-PSK の Wi-Fi 接続、仮想スマートフォンによる SoftAP プロビジョニング、仮想ネットワーク上の HTTP と MQTT",
+          "SHA と AES アクセラレーター、公式 MicroPython 1.29 が REPL まで起動"
+        ],
+        "est": [
+          "仮想スマートフォンと通信する BLE ペリフェラル（NimBLE、Bluedroid）：動作モデルで、照合する参照なし",
+          "ボードの電源、レギュレーター、サーボ電流：パラメーターが推定値の電気モデル"
+        ],
+        "hw": [
+          "まだ実機で校正していません",
+          "無線の到達距離、電波の強さ、アンテナの配置",
+          "タイミングに敏感なビットバング処理：ラボが印を付け、実機での確認を促します",
+          "I2C スレーブモード、10 ビットアドレス、クロックストレッチはモデル化していません"
+        ],
+        "faq": [
+          {
+            "q": "TryBoard で自分の ESP32-C3 ファームウェアを動かせますか？",
+            "a": "ESP-IDF か Arduino-ESP32 でビルドしたものなら動かせます。ラボで flash.bin、または 0x0 から始まる結合イメージを読み込んでください。「実機が必要」に挙げた機能に頼るコードは、実機と同じには動きません。"
+          },
+          {
+            "q": "ESP32-C3 のシミュレーションはどのくらい正確ですか？",
+            "a": "CPU は RISC-V の rv32ui、rv32um、rv32uc テストを通過し、Espressif の QEMU がモデル化している周辺機能ではドライバーの出力を照合しています。まだ実機で校正していないため、タイミング、消費電力、無線の結果は推定として扱ってください。"
+          }
+        ]
+      },
+      "esp32-s3": {
+        "core": "Xtensa LX7、デュアルコア、PSRAM",
+        "title": "ESP32-S3 の対応機能と制限 | TryBoard",
+        "description": "ESP32-S3 のファームウェアをブラウザーで実行：デュアルコア、PSRAM、USB HID、丸型・AMOLED 画面、IMU、タッチ、I2S、Wi-Fi、BLE。",
+        "h1": "ESP32-S3 シミュレーター：動くものと実機が必要なもの",
+        "intro": "TryBoard の作品の多くは ESP32-S3 を使います。2 つの Xtensa LX7 コアが FPU とオクタル PSRAM 付きで動き、チップは実際の ROM から起動します。以下の周辺機能はそれぞれ ESP-IDF または Arduino-ESP32 でビルドした受け入れテスト用ファームウェアで確認しています。",
+        "sim": [
+          "FPU、オクタル PSRAM（N16R8）、ソフトウェアリセット付きのデュアルコア Xtensa LX7",
+          "GPIO、UART、タイマー、LEDC PWM、SAR ADC",
+          "RMT の送受信（WS2812 LED テープ、HC-SR04）、EC11 エンコーダーをつないだパルスカウンター",
+          "I2C：MPU6050 / QMI8658 IMU、CST816S / FT6236 / CST9220 タッチ、AXP2101 電源管理、PCF85063 RTC",
+          "SPI と DMA：GC9A01 丸型液晶、CO5300 AMOLED、LVGL 9.2",
+          "USB OTG デバイス：仮想パソコンが認識する HID キーボードと CDC シリアル",
+          "I2S：MAX98357A アンプと INMP441 マイク",
+          "オープンと WPA2-PSK の Wi-Fi 接続、SoftAP プロビジョニング、NimBLE による BLE"
+        ],
+        "est": [
+          "I2C ケーブル長と Wi-Fi アンテナの遮蔽：測定ではなく推定",
+          "ボードの電源、レギュレーター、サーボ電流：パラメーターが推定値の電気モデル"
+        ],
+        "hw": [
+          "まだ実機で校正していません",
+          "無線の到達距離と電波の強さ",
+          "カメラ：カメラ付きボードは認識しますが、画像は出ません",
+          "eFuse は読み取り専用"
+        ],
+        "faq": [
+          {
+            "q": "TryBoard で自分の ESP32-S3 ファームウェアを動かせますか？",
+            "a": "ESP-IDF か Arduino-ESP32 でビルドしたものなら動かせます。ラボで flash.bin、または 0x0 から始まる結合イメージを読み込んでください。「実機が必要」に挙げた機能に頼るコードは、実機と同じには動きません。"
+          },
+          {
+            "q": "ESP32-S3 のシミュレーションは USB に対応していますか？",
+            "a": "デバイスモードに対応しています。USB HID キーボードや CDC シリアルとして動くファームウェアは、ブラウザー内の仮想パソコンに認識され、キー入力が文字になり、シリアルの文字も表示されます。"
+          }
+        ]
+      },
+      "esp32": {
+        "core": "Xtensa LX6、デュアルコア",
+        "title": "無印 ESP32 の対応機能と制限 | TryBoard",
+        "description": "無印 ESP32 のファームウェアをブラウザーで実行：GPIO、PWM、I2C、RMT、SPI 画面、I2S、Wi-Fi と、DAC やクラシック Bluetooth など実機が必要な点。",
+        "h1": "無印 ESP32 シミュレーター：動くものと実機が必要なもの",
+        "intro": "TryBoard では初代デュアルコア ESP32 と S3 が Xtensa コアを共有しています。hello サンプルの起動出力は Espressif の QEMU と 1 行ずつ一致し、以下の周辺機能はそれぞれ ESP-IDF でビルドした受け入れテスト用ファームウェアで確認しています。",
+        "sim": [
+          "第 1 世代 ROM から起動するデュアルコア Xtensa LX6、両コアで FreeRTOS",
+          "GPIO 出力、UART0、ハードウェアフェード付き LEDC PWM",
+          "I2C：SSD1306 と BME280",
+          "オープンと WPA2-PSK の Wi-Fi 接続と HTTP、ハードウェア SHA と AES",
+          "RMT 送信（WS2812）とキャリア付き受信（NEC 赤外線）",
+          "SPI と DMA による SPI 液晶、I2S のトーン出力、PDM マイク、ADC1、クアッド PSRAM"
+        ],
+        "est": [
+          "BLE（NimBLE、Bluedroid）：動作モデルで、照合する参照なし",
+          "Wi-Fi には QEMU の参照がなく、C3・S3 と同じ MAC モデルを使用"
+        ],
+        "hw": [
+          "まだ実機で校正していません",
+          "DAC とホールセンサーはモデル化していません",
+          "クラシック Bluetooth（BR/EDR、SPP、A2DP）はモデル化していません"
+        ],
+        "faq": [
+          {
+            "q": "TryBoard で自分の無印 ESP32 ファームウェアを動かせますか？",
+            "a": "ESP-IDF か Arduino-ESP32 でビルドしたものなら動かせます。ラボで flash.bin、または 0x0 から始まる結合イメージを読み込んでください。DAC、ホールセンサー、クラシック Bluetooth を使うコードは、実機と同じには動きません。"
+          },
+          {
+            "q": "シミュレートした無印 ESP32 で Wi-Fi は使えますか？",
+            "a": "使えます。仮想ネットワークのオープンまたは WPA2-PSK のアクセスポイントに接続し、HTTP でページを取得します。Espressif の QEMU にはこのチップの Wi-Fi がないため参照となる実行結果はなく、実機での校正もしていません。"
+          }
+        ]
+      }
+    },
+    "via": {
+      "divider": "分圧抵抗経由",
+      "level-shifter": "レベル変換経由",
+      "transistor": "トランジスタ経由"
+    }
+  },
+  "ko": {
+    "list": {
+      "sep": ", ",
+      "last": ", ",
+      "period": ".",
+      "colon": ": "
+    },
+    "pins": {
+      "棕 GND": "갈색 GND",
+      "红 VCC": "빨강 VCC",
+      "橙 PWM": "주황 PWM",
+      "长脚 +": "긴 다리 +",
+      "短脚 -": "짧은 다리 −"
+    },
+    "ui": {
+      "projects": "작품",
+      "chips": "칩",
+      "openLab": "실험대에서 열기",
+      "seeParts": "부품 목록 보기",
+      "lede2": "아래는 {board}의 배선표와 부품 목록, 그리고 부품을 사기 전에 시뮬레이터가 알려 줄 수 있는 것과 없는 것입니다.",
+      "wiringTitle": "배선표",
+      "wiringIntro": "실험대가 이 작품을 위해 연결하는 모든 배선입니다. 휴대폰에서는 표를 옆으로 밀어 보세요.",
+      "thPart": "부품",
+      "thPin": "핀",
+      "thNet": "연결 대상",
+      "noWiring": "배선할 것이 없습니다. 이 작품에 필요한 것은 모두 {board}에 들어 있습니다.",
+      "partsTitle": "부품 목록",
+      "required": "필수",
+      "suggested": "추천",
+      "qty": "× {n}",
+      "tierTitle": "시뮬레이션으로 확인되는 것",
+      "tierSim": "시뮬레이션 검증",
+      "tierSimText": "이 부품들은 인수 테스트 펌웨어로 확인한 모델로 동작합니다: {parts}.",
+      "tierEst": "추정",
+      "tierEstParts": "{parts}: 근사 모델입니다(크기, 조립, 동작).",
+      "tierEstPower": "소비 전류와 전원 수치는 전기 모델에서 나오며, 파라미터는 추정값입니다.",
+      "tierEstBle": "Bluetooth는 동작 모델이며, 비교할 참조 구현이 없습니다.",
+      "tierHw": "실물 보드 필요",
+      "tierHwParts": "{parts}: 시뮬레이션 모델이 없으니 실물로 확인하세요.",
+      "tierHwWifi": "Wi-Fi는 브라우저 안의 가상 네트워크에 연결됩니다. 통신 거리와 신호 세기는 시뮬레이션하지 않습니다.",
+      "tierHwAll": "TryBoard는 아직 실물 보드로 보정하지 않았으므로, 타이밍과 아날로그 측정값은 여러분의 보드와 다를 수 있습니다.",
+      "checkpointsTitle": "실험대의 체크포인트",
+      "checkpointsIntro": "실험대는 {name}을(를) {n}단계로 진행하며, 각 단계는 시뮬레이션된 펌웨어의 실제 동작으로 판정합니다.",
+      "faqTitle": "자주 묻는 질문",
+      "relatedTitle": "관련 링크",
+      "sameChip": "{chip} 작품 더 보기",
+      "chipLink": "{chip} 시뮬레이션 지원 범위",
+      "allProjects": "모든 작품",
+      "allChips": "모든 칩",
+      "projectsOn": "{chip}을(를) 쓰는 작품",
+      "noProjects": "아직 이 칩을 쓰는 안내형 작품은 없습니다. 실험대 예제 모음에 ESP32 hello, blink, Wi-Fi 예제가 있고, 직접 빌드한 펌웨어도 불러올 수 있습니다.",
+      "openBlank": "실험대 열기",
+      "simTitle": "시뮬레이션 및 검증 완료",
+      "estTitle": "동작 모델 또는 추정",
+      "hwTitle": "실물 보드 필요",
+      "nProjects": "작품 {n}개",
+      "tierSimNone": "이 목록에는 아직 인수 테스트 펌웨어로 확인한 모델의 부품이 없습니다. 실험대의 각 체크포인트는 시뮬레이션된 펌웨어의 실제 동작으로 판정합니다.",
+      "crumbs": "이동 경로"
+    },
+    "project": {
+      "h1": "{chip} {name} ({parts})",
+      "h1Bare": "{chip} {name}",
+      "desc": [
+        "{name}: {blurb}. 브라우저의 시뮬레이션 {chip}에서 무료로 해 보세요. 배선표, 부품 목록, 펌웨어 포함.",
+        "{blurb}. 브라우저의 시뮬레이션 {chip}에서 무료로 해 보세요. 배선표, 부품 목록, 펌웨어 포함.",
+        "{blurb}. 브라우저의 시뮬레이션 {chip}에서 무료로 해 보세요.",
+        "{blurb}.",
+        "브라우저의 시뮬레이션 {chip}에서 {name} 만들기: 배선, 부품 목록, 펌웨어."
+      ],
+      "q1": "부품을 사지 않고 {name}을(를) 먼저 해 볼 수 있나요?",
+      "a1": "네. 실험대에서 열면 시뮬레이터가 가상 {chip}에서 이 작품의 펌웨어를 실행하고, 부품도 표대로 연결됩니다. 브라우저에서 무료로 동작합니다. 원하는 대로 동작하면 그때 부품을 사세요.",
+      "q2": "{name}은(는) 어떤 핀을 쓰나요?",
+      "a2none": "배선할 것이 없습니다. 필요한 것은 모두 {board}에 들어 있습니다.",
+      "q3": "{name}에 대해 시뮬레이션으로 알 수 없는 것은?"
+    },
+    "projectsIndex": {
+      "title": "ESP32 작품: 사기 전에 시뮬레이션 | TryBoard",
+      "description": "ESP32-C3·ESP32-S3 작품 12개. 배선표, 부품 목록, 펌웨어가 있어 부품을 사기 전에 브라우저에서 시뮬레이션할 수 있습니다.",
+      "h1": "사기 전에 시뮬레이션해 보는 ESP32 작품",
+      "intro": "아래 작품은 모두 실험대의 시뮬레이션 보드에서 실제 펌웨어를 실행합니다. 배선하고, 버튼을 누르고, 온도를 바꿔 가며 화면, LED, 시리얼이 어떻게 반응하는지 확인하세요. 작품 페이지마다 배선, 부품별 이유, 실물 보드로만 확인할 수 있는 결과를 정리했습니다."
+    },
+    "chipsIndex": {
+      "title": "ESP32 칩 시뮬레이터 지원 | TryBoard",
+      "description": "TryBoard가 ESP32-C3, ESP32-S3, 클래식 ESP32에서 시뮬레이션하는 주변장치, 추정에 그치는 것, 실물 보드가 필요한 것.",
+      "h1": "시뮬레이터가 지원하는 ESP32 칩",
+      "intro": "TryBoard는 세 가지 칩에서 빌드된 펌웨어를 명령어 단위로 실행합니다. 칩 페이지마다 인수 테스트 펌웨어로 확인한 주변장치, 동작 모델이나 추정에 그치는 부분, 실물 보드로 확인해야 할 것을 정리했습니다."
+    },
+    "chips": {
+      "esp32-c3": {
+        "core": "RISC-V RV32IMC, 싱글 코어",
+        "title": "ESP32-C3 지원 기능과 한계 | TryBoard",
+        "description": "브라우저에서 ESP32-C3 펌웨어 실행: GPIO, PWM, ADC, RMT, I2C, SPI 화면, I2S, Wi-Fi, BLE와 실물 보드가 필요한 부분.",
+        "h1": "ESP32-C3 시뮬레이터: 동작하는 것과 실물이 필요한 것",
+        "intro": "ESP32-C3는 TryBoard에서 지원이 가장 완전한 칩입니다. RISC-V 코어는 riscv-tests의 rv32ui, rv32um, rv32uc를 모두 통과하고, FreeRTOS 스케줄링과 지연은 Espressif QEMU와 일치합니다. 아래 주변장치는 모두 ESP-IDF로 빌드한 인수 테스트 펌웨어로 확인했습니다.",
+        "sim": [
+          "GPIO 입출력과 인터럽트, UART, 시스템 타이머와 범용 타이머",
+          "LEDC PWM(하드웨어 페이드, 서보 펄스), ESP-IDF 보정 곡선을 쓰는 ADC",
+          "RMT 송수신: WS2812 LED 스트립, HC-SR04 초음파 에코",
+          "I2C 마스터: SSD1306 / SH1106 OLED, BME280, AHT20, INA219, DS3231, DHT11과 DS18B20 드라이버",
+          "SPI와 DMA: GC9A01, ILI9341, ST7789 디스플레이와 RC522 RFID 리더",
+          "MAX98357A 앰프로 I2S 오디오 출력",
+          "개방형·WPA2-PSK Wi-Fi 접속, 가상 휴대폰을 이용한 SoftAP 프로비저닝, 가상 네트워크의 HTTP와 MQTT",
+          "SHA·AES 가속기, 공식 MicroPython 1.29가 REPL까지 부팅"
+        ],
+        "est": [
+          "가상 휴대폰과 통신하는 BLE 주변기기(NimBLE, Bluedroid): 동작 모델이며 비교할 참조 없음",
+          "보드 전원, 레귤레이터, 서보 전류: 파라미터가 추정값인 전기 모델"
+        ],
+        "hw": [
+          "아직 실물 보드로 보정하지 않았습니다",
+          "무선 통신 거리, 신호 세기, 안테나 배치",
+          "타이밍에 민감한 비트뱅 코드: 실험대가 표시하고 실물 확인을 요청합니다",
+          "I2C 슬레이브 모드, 10비트 주소, 클록 스트레칭은 모델링하지 않았습니다"
+        ],
+        "faq": [
+          {
+            "q": "TryBoard에서 제 ESP32-C3 펌웨어를 실행할 수 있나요?",
+            "a": "ESP-IDF나 Arduino-ESP32로 빌드했다면 가능합니다. 실험대에서 flash.bin이나 0x0부터 시작하는 병합 이미지를 불러오세요. '실물 보드 필요'에 있는 기능에 의존하는 코드는 실물과 똑같이 동작하지 않습니다."
+          },
+          {
+            "q": "ESP32-C3 시뮬레이션은 얼마나 정확한가요?",
+            "a": "CPU는 RISC-V rv32ui, rv32um, rv32uc 테스트를 통과하고, Espressif QEMU가 모델링한 주변장치는 드라이버 출력을 대조합니다. 아직 실물 보드로 보정하지 않았으니 타이밍, 전력, 무선 결과는 추정으로 보세요."
+          }
+        ]
+      },
+      "esp32-s3": {
+        "core": "Xtensa LX7, 듀얼 코어, PSRAM",
+        "title": "ESP32-S3 지원 기능과 한계 | TryBoard",
+        "description": "브라우저에서 ESP32-S3 펌웨어 실행: 듀얼 코어, PSRAM, USB HID, 원형·AMOLED 화면, IMU, 터치, I2S, Wi-Fi, BLE.",
+        "h1": "ESP32-S3 시뮬레이터: 동작하는 것과 실물이 필요한 것",
+        "intro": "TryBoard 작품 대부분은 ESP32-S3를 씁니다. Xtensa LX7 코어 두 개가 FPU와 옥탈 PSRAM과 함께 동작하고, 칩은 실제 ROM으로 부팅합니다. 아래 주변장치는 모두 ESP-IDF나 Arduino-ESP32로 빌드한 인수 테스트 펌웨어로 확인했습니다.",
+        "sim": [
+          "FPU, 옥탈 PSRAM(N16R8), 소프트웨어 리셋을 갖춘 듀얼 코어 Xtensa LX7",
+          "GPIO, UART, 타이머, LEDC PWM, SAR ADC",
+          "RMT 송수신(WS2812 스트립, HC-SR04), EC11 엔코더를 연결한 펄스 카운터",
+          "I2C: MPU6050 / QMI8658 IMU, CST816S / FT6236 / CST9220 터치, AXP2101 전원 관리, PCF85063 RTC",
+          "SPI와 DMA: GC9A01 원형 LCD, CO5300 AMOLED, LVGL 9.2",
+          "USB OTG 디바이스: 가상 컴퓨터가 인식하는 HID 키보드와 CDC 시리얼",
+          "I2S: MAX98357A 앰프와 INMP441 마이크",
+          "개방형·WPA2-PSK Wi-Fi 접속, SoftAP 프로비저닝, NimBLE BLE"
+        ],
+        "est": [
+          "I2C 케이블 길이와 Wi-Fi 안테나 가림: 측정이 아닌 추정",
+          "보드 전원, 레귤레이터, 서보 전류: 파라미터가 추정값인 전기 모델"
+        ],
+        "hw": [
+          "아직 실물 보드로 보정하지 않았습니다",
+          "무선 통신 거리와 신호 세기",
+          "카메라: 카메라가 달린 보드는 인식하지만 이미지는 나오지 않습니다",
+          "eFuse는 읽기 전용"
+        ],
+        "faq": [
+          {
+            "q": "TryBoard에서 제 ESP32-S3 펌웨어를 실행할 수 있나요?",
+            "a": "ESP-IDF나 Arduino-ESP32로 빌드했다면 가능합니다. 실험대에서 flash.bin이나 0x0부터 시작하는 병합 이미지를 불러오세요. '실물 보드 필요'에 있는 기능에 의존하는 코드는 실물과 똑같이 동작하지 않습니다."
+          },
+          {
+            "q": "ESP32-S3 시뮬레이션은 USB를 지원하나요?",
+            "a": "디바이스 모드를 지원합니다. USB HID 키보드나 CDC 시리얼로 동작하는 펌웨어는 브라우저 안의 가상 컴퓨터가 인식해, 키 입력이 글자로 찍히고 시리얼 텍스트도 표시됩니다."
+          }
+        ]
+      },
+      "esp32": {
+        "core": "Xtensa LX6, 듀얼 코어",
+        "title": "클래식 ESP32 지원 기능과 한계 | TryBoard",
+        "description": "브라우저에서 클래식 ESP32 펌웨어 실행: GPIO, PWM, I2C, RMT, SPI 화면, I2S, Wi-Fi와 DAC, 클래식 Bluetooth 등 실물이 필요한 부분.",
+        "h1": "클래식 ESP32 시뮬레이터: 동작하는 것과 실물이 필요한 것",
+        "intro": "TryBoard에서 초대 듀얼 코어 ESP32는 S3와 Xtensa 코어를 공유합니다. hello 예제의 부팅 출력은 Espressif QEMU와 한 줄씩 일치하고, 아래 주변장치는 모두 ESP-IDF로 빌드한 인수 테스트 펌웨어로 확인했습니다.",
+        "sim": [
+          "1세대 ROM으로 부팅하는 듀얼 코어 Xtensa LX6, 두 코어 모두 FreeRTOS",
+          "GPIO 출력, UART0, 하드웨어 페이드를 지원하는 LEDC PWM",
+          "I2C: SSD1306과 BME280",
+          "개방형·WPA2-PSK Wi-Fi 접속과 HTTP, 하드웨어 SHA·AES",
+          "RMT 송신(WS2812)과 반송파 수신(NEC 적외선)",
+          "SPI와 DMA로 SPI LCD 구동, I2S 톤 출력, PDM 마이크, ADC1, 쿼드 PSRAM"
+        ],
+        "est": [
+          "BLE(NimBLE, Bluedroid): 동작 모델이며 비교할 참조 없음",
+          "Wi-Fi는 QEMU 참조가 없으며 C3·S3와 같은 MAC 모델 사용"
+        ],
+        "hw": [
+          "아직 실물 보드로 보정하지 않았습니다",
+          "DAC와 홀 센서는 모델링하지 않았습니다",
+          "클래식 Bluetooth(BR/EDR, SPP, A2DP)는 모델링하지 않았습니다"
+        ],
+        "faq": [
+          {
+            "q": "TryBoard에서 제 클래식 ESP32 펌웨어를 실행할 수 있나요?",
+            "a": "ESP-IDF나 Arduino-ESP32로 빌드했다면 가능합니다. 실험대에서 flash.bin이나 0x0부터 시작하는 병합 이미지를 불러오세요. DAC, 홀 센서, 클래식 Bluetooth를 쓰는 코드는 실물과 똑같이 동작하지 않습니다."
+          },
+          {
+            "q": "시뮬레이션된 클래식 ESP32에서 Wi-Fi를 쓸 수 있나요?",
+            "a": "네. 가상 네트워크의 개방형 또는 WPA2-PSK 액세스 포인트에 접속하고 HTTP로 페이지를 가져옵니다. Espressif QEMU에는 이 칩의 Wi-Fi가 없어 참조 실행 결과가 없고, 실물 보드로 보정하지도 않았습니다."
+          }
+        ]
+      }
+    },
+    "via": {
+      "divider": "분압 저항 경유",
+      "level-shifter": "레벨 변환기 경유",
+      "transistor": "트랜지스터 경유"
+    }
+  }
+}

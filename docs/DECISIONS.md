@@ -2153,3 +2153,13 @@
 - 备选：Accept-Language 服务端重定向（Pages 静态托管做不到且对爬虫不友好，否决）；子目录方案 `/zh/`（与 F-12b 已定的后缀方案冲突，否决）；hydrateRoot（同 S-01，否决）。
 - 走查环境备注：指定端口 5192 已被其他进程占用（非本会话），走查改用 5196。
 - 验收备注：mobile.mjs 新增 6 个本地化页面检查全过；实验室相关 13 项在本机失败（固件串口、示例抽屉、BLE / Wi-Fi 启动、H-32 / H-40 面板高度），用 main 未改动的 dist 跑同样失败 13 项，属环境问题，与 S-02 无关。
+
+## 2026-11-06 S-03：作品 / 芯片专题页
+- 决定：URL 用 `/projects/<id>`、`/chips/<slug>`，语言沿用 F-12b 后缀方案（`/projects/weather.zh`）；索引页是 `projects.html` / `chips.html`，子目录页里的链接一律相对（`../`），Cloudflare Pages 的无扩展名路径照常命中。
+- 决定：生成器 `tools/seo/topics.mjs` 在 vite 之前运行，把页面写进 `web/projects/`、`web/chips/`（git 忽略，每次重建），vite 照常打包 css / 字体哈希；页面事实全部来自 catalog（templates / parts / works）、`firmware/levels.json` 和 docs/STATUS.md，芯片能力只写 STATUS 已列的条目。
+- 决定：零件名、作品名、说明、检查点目标复用 `web/src/i18n/<loc>/*.ts` 现有翻译；新增文案放在独立的 `tools/seo/topics.json`，不放进 `web/src/i18n/*/copy.json`（后者会打进前端包，专题页文案只在构建时用，放进去白白增加首屏体积）。
+- 决定：CJK 页的 title ≤ 32 字、description ≤ 110 字、正文 ≥ 300 字只对 S-03 新页面生效（seo_audit 按路径判断），旧页面限值不变，避免这次顺带改动 S-01 / S-02 已验收的页面；标题唯一性检查对全站生效。
+- 决定：可信度三档按零件的 `sim.level` 分（线缆、面包板这类无源件不计入），「无模型」的零件明确列到「需要真机」；作品页 JSON-LD 用 BreadcrumbList + FAQPage，有接线的作品用 HowTo，没有接线的（dialtimer、amoclock）用 TechArticle。
+- 已知限制：catalog 里部分零件的英文名本身带全角标点（如「0.96″ OLED（SSD1306，I2C，128×64）」），专题页照原样显示，留给 catalog 修。首页 copy.json 对经典 ESP32 能力的描述（Wi-Fi / ADC / RMT / SPI / BLE 未建模）与 STATUS 已不一致，芯片页按 STATUS 写，首页文案待另行更新。
+- 备选：子目录 `/zh/projects/...`（与 F-12b 冲突，否决）；查询参数 `?id=`（爬虫不友好，否决）；运行时 React 渲染专题页（无 JS 爬虫看不到正文，否决）。
+- 走查环境备注：agent-browser 的 eval 在工作树隔离下被拒，横向滚动改用 puppeteer 测量；mobile.mjs 新增 14 项全过，实验室相关 13 项失败与 S-02 记录一致，与本项无关。

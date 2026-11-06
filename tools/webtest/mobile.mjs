@@ -704,6 +704,12 @@ for (const p of ['/changelog.ja', '/licenses.ko', '/index.zh', '/index.ja', '/in
   report(`${p}: localized page served`, await page.evaluate(() => document.documentElement.lang !== 'en' && !!document.querySelector('h1')));
   await stepCheck(p);
 }
+// S-03: project / chip topic pages (wide wiring tables must scroll inside their own box, not the page)
+for (const p of ['/projects', '/projects/weather', '/projects/usbkey.zh', '/projects/amoclock.ko', '/chips.ja', '/chips/esp32-c3', '/chips/esp32.zh']) {
+  await page.goto(`${base}${p}`, { waitUntil: 'load' });
+  report(`${p}: topic page served`, await page.evaluate(() => !!document.querySelector('h1') && document.body.innerText.length >= 300));
+  await stepCheck(p);
+}
 
 report('no external hosts requested', external.length === 0, external.slice(0, 3).join(' | '));
 report('no page errors', errors.length === 0, errors.slice(0, 3).join(' | '));

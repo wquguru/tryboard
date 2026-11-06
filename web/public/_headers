@@ -106,6 +106,43 @@
   Cache-Control: no-cache
 /select.ko
   Cache-Control: no-cache
+# S-03 project and chip pages: indexes listed one by one, the per-project / per-chip files by a splat on their own directory
+/projects.html
+  Cache-Control: no-cache
+/projects
+  Cache-Control: no-cache
+/projects.zh.html
+  Cache-Control: no-cache
+/projects.zh
+  Cache-Control: no-cache
+/projects.ja.html
+  Cache-Control: no-cache
+/projects.ja
+  Cache-Control: no-cache
+/projects.ko.html
+  Cache-Control: no-cache
+/projects.ko
+  Cache-Control: no-cache
+/projects/*
+  Cache-Control: no-cache
+/chips.html
+  Cache-Control: no-cache
+/chips
+  Cache-Control: no-cache
+/chips.zh.html
+  Cache-Control: no-cache
+/chips.zh
+  Cache-Control: no-cache
+/chips.ja.html
+  Cache-Control: no-cache
+/chips.ja
+  Cache-Control: no-cache
+/chips.ko.html
+  Cache-Control: no-cache
+/chips.ko
+  Cache-Control: no-cache
+/chips/*
+  Cache-Control: no-cache
 /sitemap.xml
   Cache-Control: no-cache
 /robots.txt

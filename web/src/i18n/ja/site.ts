@@ -1183,5 +1183,7 @@ const d: Dict = {
   "Buzzer played {n} different notes, should be at least {want}": "ブザーの音は {n} 種類、{want} 種類以上必要",
   "TryBoard on GitHub": "GitHub の TryBoard",
   "Follow @wquguru on X": "X で @wquguru をフォロー",
+  "Chips": "チップ",
+  "Project page": "作品の詳細",
 };
 export default d;

@@ -27,10 +27,11 @@ export function translator(loc) {
   return T;
 }
 
-/** Same-locale address of a static page: ./changelog, ./changelog.zh (suffix, not a directory: every link here is relative). */
-export const pageUrl = (base, loc) => `./${base}${loc === 'en' ? '' : `.${loc}`}`;
+/** Same-locale address of a static page: ./changelog, ./changelog.zh (suffix, not a directory: every link here is relative).
+ *  up = './' from a top-level page, '../' from a page in a subdirectory (S-03 projects/<id>, chips/<id>). */
+export const pageUrl = (base, loc, up = './') => `${up}${base}${loc === 'en' ? '' : `.${loc}`}`;
 export const absUrl = (base, loc) => `${SITE}/${base}${loc === 'en' ? '' : `.${loc}`}`;
-export const feedUrl = (loc) => `./changelog${loc === 'en' ? '' : `.${loc}`}.xml`;
+export const feedUrl = (loc, up = './') => `${up}changelog${loc === 'en' ? '' : `.${loc}`}.xml`;
 
 const MON = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 /** 2026-10-22 -> Oct 22, 2026 in English, year-month-day with CJK unit marks otherwise; year = false drops the year. */
@@ -52,13 +53,15 @@ export function fmtMonth(loc, ym, short = false) {
 const NAV_LINK = 'rounded-md px-2.5 py-[5px] text-muted hover:bg-field hover:text-fg';
 // Same as SITE_NAV in web/src/ui/links.ts (no .html suffix, DESIGN_V2 §7.2); home and select link the page's own language
 // (S-02 localized addresses), the lab has one address and picks its language itself
-const nav = (loc) => [
-  [loc === 'en' ? './' : pageUrl('index', loc), 'Projects'],
-  [pageUrl('select', loc), 'Pick a board'],
-  ['./app?work=blank#bench', 'Lab'],
+const nav = (loc, up = './') => [
+  [loc === 'en' ? up : pageUrl('index', loc, up), 'Projects'],
+  [pageUrl('select', loc, up), 'Pick a board'],
+  [`${up}app?work=blank#bench`, 'Lab'],
 ];
 // Static pages listed in the drawer bottom and the footer (same order as SiteFooter), linked in the page's own locale
 const PAGES = [
+  ['projects', 'Projects'],
+  ['chips', 'Chips'],
   ['licenses', 'Licenses & credits'],
   ['changelog', 'Changelog'],
 ];
@@ -75,24 +78,27 @@ const langSelect = (loc, T) =>
 const langScript = (base, loc) =>
   `<script>(function(){var L=${JSON.stringify(LOCS)},P=${JSON.stringify(loc)},ok=function(v){return L.indexOf(v)>=0},w=new URLSearchParams(location.search).get('lang'),s;try{s=localStorage.getItem('tb-lang')}catch(e){}if(!ok(w))w=ok(s)?s:null;if(!w&&P==='en'){var n=navigator.languages||[navigator.language];for(var i=0;i<n.length&&!w;i++){var p=String(n[i]||'').toLowerCase().split('-')[0];if(ok(p))w=p}}if(w&&w!==P)location.replace(location.pathname.replace(/[^/]*$/,${JSON.stringify(base)}+(w==='en'?'':'.'+w)+(/\\.html$/.test(location.pathname)?'.html':''))+location.search+location.hash)})()</script>`;
 
-/** Whole page. base = 'licenses' | 'changelog'; title / description are plain text; label is the plain current-page name; main is the body HTML. */
-export function page({ locale = 'en', base, title, description, css, label, main, head = '', script = '' }) {
+/** Whole page. base = file name without locale ('licenses', 'weather'); dir = its subdirectory ('projects') or ''; title / description
+ *  are plain text; label is the plain current-page name; crumbs = [name, absolute URL] between home and this page; main is the body HTML. */
+export function page({ locale = 'en', base, dir = '', title, description, css, label, main, head = '', script = '', crumbs: mid = [] }) {
   const T = translator(locale);
-  const href = pageUrl(base, locale);
-  const HOME = nav(locale)[0][0];
+  const up = dir ? '../' : './';
+  const full = dir ? `${dir}/${base}` : base;
+  const HOME = nav(locale, up)[0][0];
   const brand = `<a class="inline-flex flex-none items-center gap-1.5 max-md:min-h-11 max-md:gap-2" href="${HOME}" aria-label="${esc(T('TryBoard home'))}">${LOGO(22).replace('<svg ', '<svg class="max-md:size-[26px]" ')}<b class="text-[14px] max-md:text-[17px]">TryBoard</b><span class="font-mono text-[10px] tracking-[0.08em] text-muted max-md:hidden">TRYBOARD</span><span class="ml-0.5 hidden text-[13px] text-muted max-md:inline">· ${esc(label)}</span></a>`;
-  const pages = PAGES.map(([b, text]) => [pageUrl(b, locale), esc(T(text))]);
+  const pages = PAGES.map(([b, text]) => [pageUrl(b, locale, up), esc(T(text)), b === full]);
   const bottom = pages
-    .map(([h, text]) =>
-      h === href
+    .map(([h, text, cur]) =>
+      cur
         ? `<a href="${h}" aria-current="page" class="flex h-11 items-center justify-between text-[15px] text-accent-ink">${text}<span class="text-[12px] font-medium">${esc(T('Current page'))}</span></a>`
         : `<a href="${h}" class="flex h-11 items-center text-[15px] text-muted hover:text-fg">${text}</a>`,
     )
     .join('\n        ');
   // PLAN S-01: every indexable page carries a breadcrumb (home > this page) for search results.
-  const crumbs = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'TryBoard', item: `${SITE}/` }, { '@type': 'ListItem', position: 2, name: label, item: absUrl(base, locale) }] };
+  const trail = [['TryBoard', `${SITE}/`], ...mid, [label, absUrl(full, locale)]];
+  const crumbs = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: trail.map(([name, item], i) => ({ '@type': 'ListItem', position: i + 1, name, item })) };
   head += `\n    <script type="application/ld+json">${JSON.stringify(crumbs).replace(/</g, '\\u003c')}</script>`;
-  const alt = LOCS.map((l) => `\n    <link rel="alternate" hreflang="${htmlLang(l)}" href="${absUrl(base, l)}" />`).join('') + `\n    <link rel="alternate" hreflang="x-default" href="${absUrl(base, 'en')}" />`;
+  const alt = LOCS.map((l) => `\n    <link rel="alternate" hreflang="${htmlLang(l)}" href="${absUrl(full, l)}" />`).join('') + `\n    <link rel="alternate" hreflang="x-default" href="${absUrl(full, 'en')}" />`;
   return `<!doctype html>
 <html lang="${htmlLang(locale)}">
   <head>
@@ -103,11 +109,11 @@ export function page({ locale = 'en', base, title, description, css, label, main
     <script>try{var t=localStorage.getItem('tb-theme')}catch(e){}document.documentElement.dataset.theme=t==='dark'||t==='light'?t:matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'</script>
     <title>${esc(title)}</title>
     <meta name="description" content="${esc(description)}" />
-    <link rel="canonical" href="${absUrl(base, locale)}" />${alt}
+    <link rel="canonical" href="${absUrl(full, locale)}" />${alt}
     <!-- Share card (DESIGN_V2 §8.5): og.png is rendered at build time by tools/webtest/og.mjs; og:image is absolute on the site domain (DECISIONS 2026-10-22) -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="TryBoard" />
-    <meta property="og:url" content="${absUrl(base, locale)}" />
+    <meta property="og:url" content="${absUrl(full, locale)}" />
     <meta property="og:locale" content="${htmlLang(locale).replace('-', '_')}" />
     <meta property="og:title" content="${esc(title)}" />
     <meta property="og:description" content="${esc(description)}" />
@@ -115,7 +121,7 @@ export function page({ locale = 'en', base, title, description, css, label, main
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
-    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />${head}
+    <link rel="icon" type="image/svg+xml" href="${up}favicon.svg" />${head}
     <!-- Self-hosted fonts (P2-19, generated by tools/fonts/subset.py, OFL-1.1) -->
     <link rel="stylesheet" href="/fonts/fonts.css" />
     <!-- Styles: Tailwind with the same theme as the React pages; header / footer classes match src/ui/site.tsx -->
@@ -126,7 +132,7 @@ export function page({ locale = 'en', base, title, description, css, label, main
    <div class="flex min-h-screen flex-col text-[13px] leading-[1.6]">
     <header class="pg-head sticky top-0 z-[5] flex items-center gap-6 border-b border-line bg-head-bg px-6 py-3.5 backdrop-blur max-md:h-[52px] max-md:gap-2 max-md:py-0 max-md:pr-2 max-md:pl-4">
       ${brand}
-      <nav aria-label="${esc(T('Site'))}" class="flex flex-wrap gap-0.5 max-md:hidden">${nav(locale).map(([h, text]) => `<a href="${h}" class="${NAV_LINK}">${esc(T(text))}</a>`).join('')}</nav>
+      <nav aria-label="${esc(T('Site'))}" class="flex flex-wrap gap-0.5 max-md:hidden">${nav(locale, up).map(([h, text]) => `<a href="${h}" class="${NAV_LINK}">${esc(T(text))}</a>`).join('')}</nav>
       <div class="ml-auto flex items-center gap-2 max-md:hidden">
         ${langSelect(locale, T)}
         <button type="button" id="themeBtn" class="theme-btn inline-flex size-8 flex-none cursor-pointer items-center justify-center rounded-md border border-line bg-surface text-fg transition-colors hover:border-hover-line"></button>
@@ -139,7 +145,7 @@ export function page({ locale = 'en', base, title, description, css, label, main
         <a class="inline-flex flex-none items-center gap-2" href="${HOME}" aria-label="${esc(T('TryBoard home'))}">${LOGO(26)}<b class="text-[17px]">TryBoard</b><span class="font-mono text-[10px] tracking-[0.08em] text-muted">TRYBOARD</span></a>
         <button type="button" id="siteClose" aria-label="${esc(T('Close menu'))}" class="ml-auto inline-flex size-11 cursor-pointer items-center justify-center rounded-[10px] hover:bg-field">${ICON('M6 6l12 12M18 6L6 18')}</button>
       </div>
-      <nav aria-label="${esc(T('Site'))}" class="flex flex-col px-4 py-2">${nav(locale).map(([h, text]) => `<a href="${h}" class="flex h-16 items-center justify-between border-b border-line-soft text-[20px] font-bold text-fg">${esc(T(text))}<span class="text-muted">${ICON('M9 6l6 6-6 6', 18)}</span></a>`).join('')}</nav>
+      <nav aria-label="${esc(T('Site'))}" class="flex flex-col px-4 py-2">${nav(locale, up).map(([h, text]) => `<a href="${h}" class="flex h-16 items-center justify-between border-b border-line-soft text-[20px] font-bold text-fg">${esc(T(text))}<span class="text-muted">${ICON('M9 6l6 6-6 6', 18)}</span></a>`).join('')}</nav>
       <p class="mx-4 my-3 rounded-xl bg-field p-3.5 text-[13px] leading-[1.6] text-muted">${esc(T('On a phone you can watch, tweak values and press buttons; wiring and swapping firmware work best on a computer.'))}</p>
       <div class="mt-auto flex flex-col gap-1 border-t border-line-soft px-4 pt-4 pb-10">
         <div class="flex min-h-12 items-center justify-between text-[15px]">${esc(T('Dark mode'))}
@@ -155,7 +161,7 @@ export function page({ locale = 'en', base, title, description, css, label, main
     <footer class="pg-foot flex flex-wrap items-center gap-x-[18px] gap-y-1.5 border-t border-line px-6 py-3.5 text-[11px] text-muted max-sm:px-4 max-sm:py-3">
       <span>${esc(T('TryBoard · Run ESP32 firmware in the browser, Arduino-compatible.'))} <span lang="en">ESP32 is a trademark of Espressif Systems. TryBoard is not affiliated with Espressif.</span></span>
       ${pages.map(([h, text]) => `<span><a class="${FOOT_LINK}" href="${h}">${text}</a></span>`).join('\n      ')}
-      <span><a class="${FOOT_LINK}" href="${feedUrl(locale)}" type="application/atom+xml">${esc(T('Atom feed'))}</a></span>
+      <span><a class="${FOOT_LINK}" href="${feedUrl(locale, up)}" type="application/atom+xml">${esc(T('Atom feed'))}</a></span>
     </footer>
    </div>
     <script>

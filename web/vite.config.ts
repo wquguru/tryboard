@@ -11,9 +11,15 @@ const staticPages = (base: string) =>
 // licenses*.html come from tools/gen_licenses.mjs; changelog*.html from tools/gen_changelog.mjs (web/changelog.yaml, F-12)
 const licenses = staticPages('licenses');
 const changelog = staticPages('changelog');
+// S-03 project / chip pages from tools/seo/topics.mjs: the two indexes plus every file in web/projects and web/chips
+const topicDir = (d: string) => {
+  const dir = fileURLToPath(new URL(`./${d}`, import.meta.url));
+  return existsSync(dir) ? Object.fromEntries(readdirSync(dir).filter((f) => f.endsWith('.html')).map((f) => [`${d}-${f.slice(0, -5).replace('.', '-')}`, `${d}/${f}`])) : {};
+};
+const topics = { ...staticPages('projects'), ...staticPages('chips'), ...topicDir('projects'), ...topicDir('chips') };
 // /changelog.zh has a dot, so the dev / preview servers' extensionless -> .html fallback skips it; Pages serves it like /changelog.
 // index / select locale copies (S-02) exist only in dist, so dev serves the English entry and the page reads the suffix itself.
-const LOCALE_PAGE = /^(\/(licenses|changelog|index|select)\.(?:zh|ja|ko))(\.html)?(\?.*)?$/;
+const LOCALE_PAGE = /^(\/(licenses|changelog|index|select|projects|chips|(?:projects|chips)\/[\w-]+)\.(?:zh|ja|ko))(\.html)?(\?.*)?$/;
 function localePages(): Plugin {
   const rewrite = (dev: boolean) => (req: { url?: string }, _res: unknown, next: () => void) => {
     const m = LOCALE_PAGE.exec(req.url ?? '');
@@ -86,13 +92,13 @@ function assetHashes(): Plugin {
   const file = fileURLToPath(new URL('./asset-hashes.json', import.meta.url));
   return {
     name: 'tb-asset-hashes',
-    // post: after Vite rewrites the public link to ./fonts/fonts.css for base './'
+    // post: after Vite rewrites the public link to ./fonts/fonts.css (../ from projects/, chips/) for base './'
     transformIndexHtml: { order: 'post', handler(html) {
       if (!existsSync(file)) return html;
       const map = JSON.parse(readFileSync(file, 'utf8')) as Record<string, string>;
       const css = map['fonts/fonts.css'];
       return {
-        html: css ? html.replace(/href="(\.?\/fonts\/fonts\.css)"/g, `href="$1?v=${css}"`) : html,
+        html: css ? html.replace(/href="((?:\.\.?)?\/fonts\/fonts\.css)"/g, `href="$1?v=${css}"`) : html,
         tags: [{ tag: 'script', children: `window.__TB_ASSETS__=${JSON.stringify(map)}`, injectTo: 'head-prepend' }],
       };
     } },
@@ -111,7 +117,7 @@ export default defineConfig({
     // Page files end in .html but site links have no suffix (/app -> app.html via Vite dev / preview and static hosting, DESIGN_V2 §7.2).
     // index.html is home; home / advisor / levels are old-URL redirect pages.
     rollupOptions: {
-      input: { main: 'index.html', select: 'select.html', app: 'app.html', home: 'home.html', advisor: 'advisor.html', levels: 'levels.html', ...licenses, ...changelog, embed: 'embed.html' },
+      input: { main: 'index.html', select: 'select.html', app: 'app.html', home: 'home.html', advisor: 'advisor.html', levels: 'levels.html', ...licenses, ...changelog, ...topics, embed: 'embed.html' },
       output: { chunkFileNames },
     },
   },

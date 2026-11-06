@@ -79,6 +79,8 @@ python3 "$ROOT/tools/gen_fw_zip.py" "$ROOT"
 node "$ROOT/tools/gen_licenses.mjs"
 # F-12 / F-12b: changelog pages and Atom feeds (en / zh / ja / ko) from web/changelog.yaml (audit failures stop the build)
 node "$ROOT/tools/gen_changelog.mjs"
+# S-03: project and chip pages, one per locale (tools/seo/topics.json copy, facts from the parts catalog and docs/STATUS.md)
+node "$ROOT/tools/seo/topics.mjs"
 # Self-hosted fonts (P2-19): originals (third_party/fonts) -> WOFF2 subsets via fonttools in a venv (web/public/fonts).
 # Download / venv failures don't block the build: subset.py writes an empty fonts.css and pages fall back to system fonts
 VENV="$ROOT/tools/fonts/.venv"

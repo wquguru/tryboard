@@ -46,3 +46,10 @@ __pycache__/
 /web/public/stats.json
 # wrangler local state
 /.wrangler/
+# S-03 project / chip pages (tools/seo/topics.mjs)
+/web/projects/
+/web/chips/
+/web/projects.html
+/web/projects.*.html
+/web/chips.html
+/web/chips.*.html

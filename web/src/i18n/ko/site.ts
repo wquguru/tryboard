@@ -1183,5 +1183,7 @@ const d: Dict = {
   "Buzzer played {n} different notes, should be at least {want}": "부저가 서로 다른 음 {n}개만 연주함, 최소 {want}개여야 함",
   "TryBoard on GitHub": "GitHub의 TryBoard",
   "Follow @wquguru on X": "X에서 @wquguru 팔로우",
+  "Chips": "칩",
+  "Project page": "작품 상세",
 };
 export default d;

@@ -1183,5 +1183,7 @@ const d: Dict = {
   "Buzzer played {n} different notes, should be at least {want}": "蜂鸣器只唱出 {n} 个不同的音，至少应有 {want} 个",
   "TryBoard on GitHub": "TryBoard 的 GitHub 仓库",
   "Follow @wquguru on X": "在 X 上关注 @wquguru",
+  "Chips": "芯片",
+  "Project page": "作品详情",
 };
 export default d;

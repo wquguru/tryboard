@@ -12,6 +12,11 @@ const dist = path.resolve(process.argv[2] ?? path.join(root, 'web/dist'));
 // Localized home / select (S-02) need 600: CJK says the same in fewer characters.
 const MIN_TEXT = { 'index.html': 800, 'select.html': 600 };
 for (const b of ['index', 'select']) for (const l of ['zh', 'ja', 'ko']) MIN_TEXT[`${b}.${l}.html`] = 600;
+// S-03 project / chip pages: 300 characters of body each, and snippet caps that count CJK glyphs as double width
+// (title 32 / description 110 in zh / ja / ko, description 155 in English). Older pages keep the 60 / 160 rule.
+const TOPIC = /^(projects|chips)(\/|\.|$)/;
+const TOPIC_TEXT = 300;
+const titles = new Map();
 
 const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(d, e.name)) : e.name.endsWith('.html') ? [path.join(d, e.name)] : []));
 const decode = (s) => s.replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
@@ -85,8 +90,22 @@ for (const [file, html] of pages) {
         if (a.lang === 'x-default' && infoOf.get(f) && !infoOf.get(f).alternates.some((b) => b.href === a.href && b.lang !== 'x-default')) errs.push('x-default is not one of the language versions');
       }
     }
+    const posix = rel.split(path.sep).join('/');
+    const topic = TOPIC.test(posix);
+    const cjk = /^(zh|ja|ko)/.test(lang ?? '');
+    if (topic) {
+      const [tMax, dMax] = cjk ? [32, 110] : [60, 155];
+      if ([...title].length > tMax) errs.push(`title ${[...title].length} chars (topic page max ${tMax})`);
+      if ([...desc].length > dMax) errs.push(`description ${[...desc].length} chars (topic page max ${dMax})`);
+    }
+    // The URL suffix names the language (S-02 / S-03): /x.zh must be zh-*, an unsuffixed page English.
+    const want = posix.match(/\.(zh|ja|ko)\.html$/)?.[1] ?? 'en';
+    if (!(lang ?? '').startsWith(want)) errs.push(`<html lang="${lang}"> but the address is ${want}`);
+    if (titles.has(title)) errs.push(`title duplicates ${titles.get(title)}`);
+    else titles.set(title, posix);
+    const min = topic ? TOPIC_TEXT : (MIN_TEXT[rel] ?? 0);
     const text = visibleText(html).length;
-    if (text < (MIN_TEXT[rel] ?? 0)) errs.push(`no-JS text ${text} chars (< ${MIN_TEXT[rel]})`);
+    if (text < min) errs.push(`no-JS text ${text} chars (< ${min})`);
     summary += ` · desc ${desc.length} · h1 ${h1} · ld ${lds.length} · hreflang ${info.alternates.length} · text ${text}`;
   } else summary += info.redirect ? ' · redirect, noindex' : info.noindex ? ' · noindex' : ' · no canonical';
   // Internal links must resolve to a built file (queries and fragments are app state, not separate pages).

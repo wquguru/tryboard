@@ -18,6 +18,12 @@ const SOURCES = {
   changelog: ['web/changelog.yaml', 'tools/gen_changelog.mjs', 'tools/static_shell.mjs'],
   licenses: ['tools/gen_licenses.mjs', 'web/package-lock.json', 'tools/static_shell.mjs'],
 };
+// S-03 topic pages: projects/<id> and chips/<id> share their generator's inputs (chip facts follow docs/STATUS.md)
+const TOPIC = ['tools/seo/topics.mjs', 'tools/seo/topics.json', 'tools/static_shell.mjs'];
+SOURCES.projects = SOURCES['projects/'] = [...TOPIC, 'web/src/catalog', 'web/src/app/works.ts', 'firmware/levels.json'];
+SOURCES.chips = SOURCES['chips/'] = [...TOPIC, 'docs/STATUS.md'];
+const walk = (d, rel = '') =>
+  fs.readdirSync(path.join(d, rel), { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(d, path.join(rel, e.name)) : e.name.endsWith('.html') ? [path.join(rel, e.name)] : []));
 const today = new Date().toISOString().slice(0, 10);
 const gitDay = (files) => {
   try {
@@ -41,12 +47,13 @@ export function pageInfo(html) {
 
 export function buildSitemap(dir = dist) {
   const rows = [];
-  for (const f of fs.readdirSync(dir).filter((n) => n.endsWith('.html')).sort()) {
+  for (const f of walk(dir).sort()) {
     const info = pageInfo(fs.readFileSync(path.join(dir, f), 'utf8'));
     if (!info.indexable) continue;
-    const base = f.replace(/\.html$/, '').replace(/\.(zh|ja|ko)$/, '');
+    const base = f.split(path.sep).join('/').replace(/\.html$/, '').replace(/\.(zh|ja|ko)$/, '');
+    const key = base.includes('/') ? base.replace(/[^/]*$/, '') : base;
     const alts = info.alternates.map((a) => `<xhtml:link rel="alternate" hreflang="${a.lang}" href="${x(a.href)}"/>`).join('');
-    rows.push({ loc: info.canonical, row: `  <url><loc>${x(info.canonical)}</loc><lastmod>${gitDay(SOURCES[base] ?? [`web/${base}.html`])}</lastmod>${alts}</url>` });
+    rows.push({ loc: info.canonical, row: `  <url><loc>${x(info.canonical)}</loc><lastmod>${gitDay(SOURCES[key] ?? [`web/${base}.html`])}</lastmod>${alts}</url>` });
   }
   rows.sort((a, b) => a.loc.localeCompare(b.loc));
   const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${rows.map((r) => r.row).join('\n')}\n</urlset>\n`;

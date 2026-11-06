@@ -1,0 +1,23 @@
+/* Project and chip pages (PLAN S-03): static HTML from tools/seo/topics.mjs sharing the Tailwind theme; the shell uses ui/site.tsx classes, hence @source. */
+@import '../ui/tailwind.css';
+@source '../../../tools/seo/topics.mjs';
+@source '../../../tools/static_shell.mjs';
+
+@layer components {
+  .topic .crumbs { @apply mb-3 flex flex-wrap items-center gap-x-1.5 text-[13px] text-muted; }
+  .topic .crumbs a { @apply inline-flex min-h-9 items-center text-muted hover:text-fg max-md:min-h-11; }
+  .topic h1 { @apply m-0 text-[28px] leading-[1.3] font-bold text-balance max-md:text-[22px]; }
+  .topic h2 { @apply mt-9 mb-2 scroll-mt-20 text-[17px] font-bold; }
+  .topic h3 { @apply text-[15px] font-medium; }
+  .topic p { @apply text-[14px] leading-[1.8] text-fg/85; }
+  .topic .lede { @apply mt-3 text-[15px] text-muted; }
+  .topic .facts, .topic .steps { @apply flex flex-col gap-2 pl-5 text-[14px] leading-[1.7]; }
+  .topic .facts { @apply list-disc; }
+  .topic .steps { @apply list-decimal; }
+  .topic .links { @apply flex flex-col text-[14px]; }
+  .topic .links li { @apply flex min-h-9 items-center gap-1 max-md:min-h-11; }
+  /* Links inside text need an underline to pass axe link-in-text-block. */
+  .topic main a:not([class]), .topic a:not([class]) { @apply text-accent-ink underline underline-offset-2; }
+  .topic summary { list-style: none; }
+  .topic summary::-webkit-details-marker { display: none; }
+}
