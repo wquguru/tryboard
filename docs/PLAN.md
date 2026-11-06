@@ -349,8 +349,18 @@
 | W-02 | 拍摄界面：工具条「拍照 / 录像」合并成「拍摄 C」→ 浮层（照片 / 视频两页、上述选项、拍摄范围虚线框 + 水印实时预览、主按钮 P / R）；录制中顶部计时胶囊（框外、Esc 停止），框外压暗；拍好了弹窗（预览 / 播放、下载、再导出无水印版、换分享卡、本次缩略图）；选项存本机；四语文案（桌面；手机和成品步骤见 W-03） | agent-browser 桌面走查：开浮层 → 拍照 → 预览 → 下载；录 5 s 环绕 → 停止 → 预览；关水印再拍；截图 Reviews/ab/W-02*.png，无 console error；mobile.mjs、wiremode.mjs、media.mjs、i18n 测试过；Reviews/ab/W-02.md | ☑ 2026-10-28：capturepanel.tsx 浮层 / 拍摄范围框 / 录制计时胶囊 / 拍好了弹窗；工具条合并为「拍摄 C」，P / R / Esc；选项存本机；四语；media.mjs 15 项、wiremode、mobile、npm test 387 项通过，agent-browser 桌面走查无 console error（Reviews/ab/W-02.md） |
 | W-03 | 拍摄界面手机版 + 成品步骤：手机底部面板（默认竖屏 9:16，按钮 44 高）+ 拍好了整页（「分享到…」走 navigator.share 带文件，不支持退回下载；「存到本机」「再拍一次」）；手机工具条 media 组换成一个「拍摄」；成品步骤（steps/product.tsx）的拍照 / 录像改用 W-02 同一套浮层和结果框 | agent-browser 390×844 走查：开面板 → 录 5 s → 拍好了页 → 分享 / 下载；成品步骤桌面拍照 → 结果框；截图 Reviews/ab/W-03*.png，无 console error；mobile.mjs（四语无横向滚动）、media.mjs 过；Reviews/ab/W-03.md | ☑ 2026-10-28：手机底部面板（竖屏 9:16 默认、44 高按钮、✕ / 遮罩 / Esc / 下拉关闭）+ 拍好了整页（分享到… 不支持时下载并在页内提示）；成品步骤合并为「拍摄」p-capture 共用浮层与结果框，切步骤收起并停录；拍摄范围标签移到顶部居中、浮层打开时工具条淡出；media.mjs 15 项、mobile、wiremode、npm test 387 项通过，agent-browser 走查无 console error（Reviews/ab/W-03.md） |
 
+## S · 搜索引擎优化（2026-11-06 人确认「全自主完成设计、测试、研究、开发并部署，至少迭代 5 个版本」；画布 https://claude.ai/artifact/5V7GdQqr4sqUpnZoZV7BYf；规范见 DESIGN_V2.md §13）
+起因：线上首页 `index.html` 去掉脚本后只剩 53 个字符（React 空壳），爬虫看不到任何内容；`/`、`/select`、`/app` 没有 canonical、hreflang、结构化数据；sitemap 手写日期。做法：每个版本一个 ID，验收 = `tools/seo_audit.mjs` 全绿 + Lighthouse SEO 100 + preview 冒烟 + 部署生产后 `just smoke`。不做：买外链、注册 Search Console / Bing 站长账号（需要人，见「需要人做的」）。文案：用户提到可用 Gemini「argon」改写，本机没有 Gemini CLI / 密钥，文案由代理撰写并集中在 `tools/seo/copy.json`，以后可整批换成模型改写版。
+| ID | 项 | 验收 | 状态 |
+|---|---|---|---|
+| S-01 | 可抓取基础：`tools/seo_audit.mjs`（遍历 web/dist/**/*.html：title 10–60 字、description 50–160 字、`<html lang>`、canonical、hreflang 互指 + x-default、OG / Twitter 齐全、恰好一个 h1、JSON-LD 可解析、站内链接可达、sitemap 只收可索引页且不含 noindex / 跳转页；违规 exit 2，接进 build_web.sh）；首页 / 选板 / 实验台首屏静态 HTML（构建期预渲染，无 JS 也能读到 H1、说明、作品列表、FAQ）；canonical + `WebSite` / `SoftwareApplication` / `Organization` / `BreadcrumbList` / `FAQPage` JSON-LD；sitemap 构建期生成（lastmod 取 git）；旧地址 home / advisor / levels 能 301 的用 `_redirects` | seo_audit 全绿、故意改坏 exit 2；`curl` 无 JS 抓首页文字 ≥ 800 字；Lighthouse SEO 100（`Reviews/seo/S-01.md` 记前后分数）；levels.mjs / mobile.mjs 过；agent-browser 首页 / 选板 / 实验台无 console error、预渲染与 React 挂载后不闪（截图 Reviews/ab/S-01*.png） | ☐ |
+| S-02 | 四语落地页：`index` / `select` 生成 `.zh` / `.ja` / `.ko` 版本（后缀方案，DECISIONS 2026-10-22 F-12b），各自本地化 title / description / H1 / 预渲染正文；hreflang 互指；语言切换器链到对应 URL；React 挂载后语言与 URL 一致 | seo_audit 全绿（hreflang 互指）；四语页无 JS 文字为本语言；mobile.mjs 四语无横滚；agent-browser 四语走查 | ☐ |
+| S-03 | 作品 / 芯片专题页：从 `web/src/catalog/templates.ts` 生成 `/projects/<id>`（接线表、零件清单、可信度、FAQ、「在实验台打开」深链）和 `/chips/esp32-c3|esp32-s3|esp32`（支持的外设、能证明 / 不能证明什么），首页与页脚加入口，互相内链；进 sitemap | seo_audit 全绿；每页正文 ≥ 300 字、title 唯一；深链在实验台能打开对应作品；agent-browser 抽查 3 页桌面 + 390 手机 | ☐ |
+| S-04 | 速度：首页 / 专题页 Core Web Vitals（首屏不加载 three.js / wasm，字体 preload，图片带宽高，og 图压缩）；Lighthouse 性能分进 `Reviews/seo/` | Lighthouse 移动端性能 ≥ 90、CLS < 0.1、LCP < 2.5 s（本地 preview，限速档）；功能回归 levels.mjs / mobile.mjs 过 | ☐ |
+| S-05 | 文案与 AI 搜索：全站 title / description / H1 再过一遍（关键词：ESP32 simulator / emulator online、ESP32-C3、ESP32-S3、Wokwi alternative 不写竞品名）、`/llms.txt`、`humans` 级别的 about 段；最终审计报告 `Reviews/seo/final.md`（v0 → v5 分数对比） | seo_audit 全绿；Lighthouse SEO 100 / 性能 ≥ 90；生产 `just smoke` 过；报告列出需要人做的（Search Console、Bing、IndexNow） | ☐ |
+
 ## P3 · 以后再说
 经典蓝牙 / A2DP、摄像头、esp-sr 语音唤醒（闭源 + PIE + 授权）、完整 SPICE 瞬态、热仿真、Wi-Fi 信号距离、账号与云同步、联盟链接、云端编译。
 
 ## 需要人做的（代理不做）
-推远端、部署公网、给乐鑫发邮件（草稿在 LICENSING_REVIEW.md 第四节）、买零件做真机标定（P1）、找 5 个真人试用（P0 末）、收费 / 广告前请律师。
+推远端、部署公网、在 Google Search Console / Bing Webmaster 验证站点并提交 sitemap（PLAN S）、给乐鑫发邮件（草稿在 LICENSING_REVIEW.md 第四节）、买零件做真机标定（P1）、找 5 个真人试用（P0 末）、收费 / 广告前请律师。

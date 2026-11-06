@@ -285,3 +285,9 @@ UtilC、LoopC、ProdA–C（成品页其余改法）、ShareC、SelectA / Select
 - 拍好了（`Result.dc.html`）：48% 黑遮罩 + 960 宽对话框（`role=dialog`，Esc / ✕ 关）；标题「视频拍好了 / 照片拍好了」+ mono 文件名·尺寸·时长·大小；左预览（视频可播放），右栏「保存」：主按钮「下载 MP4 / 下载 PNG」、「再导出一份不带水印的」、「换成分享卡（带二维码，1080×1350）」；「这次拍的」缩略图（最多 3 格 +「再拍一张」）；说明「只留在这个浏览器标签里，关掉就没了；要留住请下载。」
 - 水印（`Watermark.dc.html`）：胶囊高 24、radius 12、内边距 4 10 4 6，logo 16（`web/src/ui/logo.tsx` 同几何）+ 间距 6 + JetBrains Mono 12/500「wquguru/tryboard」；离边 右 16 · 下 12（左下时叠在说明行上方：left 12 · bottom 36）；浅色：底 #FFFFFF 70%、字 #1E1E1E 80%；深色：底 #17181B 70%、字 #E8EAED 85%、logo 暗色版；全部尺寸 × 输出倍率（2× 照片 ×2，1080p 视频 ×1.5）。只进导出文件，不叠实时台面、测量卡、教程截图；分享卡已有网址和二维码，不叠。
 - 手机（`MobileSheet.dc.html` / `MobileResult.dc.html`）：底部面板（顶角 radius 16、抓手、遮罩 24%），选项按钮 44 高、开关整行 ≥ 44；默认竖屏 9:16 · 1080 × 1920；拍好了是整页，主按钮「分享到…」（navigator.share 带文件，不支持退回下载）+「存到本机」「再拍一次」。
+
+## 13. 搜索引擎优化页面（2026-11-06；画布 https://claude.ai/artifact/5V7GdQqr4sqUpnZoZV7BYf；PLAN S）
+- 搜索结果目标：title ≤ 60 字符、description ≤ 155 字符，品牌 `| TryBoard` 放末尾；四语各自 URL（`/`、`/index.zh`、`/index.ja`、`/index.ko`）。首页英文 title「ESP32 Simulator Online · Run Real Firmware Free | TryBoard」。
+- 首页首屏（Home.dc.html）：顶栏（logo、Projects、Chips、Pick a board、Changelog、语言）→ 眉题 mono 13「FREE · NO SIGN-UP · RUNS IN YOUR BROWSER」→ H1 44/52「ESP32 simulator that runs your real firmware」→ 说明 17/28 → 主按钮（#0B76C8，44 高）「Start a project」+ 次按钮「Run my firmware」→ 四步（SHOP / LAB / ASSEMBLE / PRODUCT）→ 作品卡（每张链到 /projects/<id>）→ 支持的芯片 → FAQ（`<details>`）。这一层是构建期写进 HTML 的静态内容；React 版首页挂载后外观以现有设计为准，静态层只要求语义和文字与之一致、不出现明显跳动。
+- 作品专题页（Project.dc.html，`/projects/<id>`）：面包屑 → H1「<芯片> <作品名> with <主要外设>」→ 说明 → 外设标签 → 「Open in the lab」深链 + 「See the parts list」→ 接线表（窄屏表格横滑）→ 零件清单（两列卡片，手机一列）→ 「What the simulation proves」三档可信度标签（沿用 §7 结果状态色）→ 相关链接。芯片页 `/chips/<id>` 同骨架。
+- 版式沿用 DESIGN.md token：白底、正文 #1E1E1E、次要 #5E5E5E、链接 #0A6FBD、强调 #0B76C8；Inter + JetBrains Mono（自托管字体）。
