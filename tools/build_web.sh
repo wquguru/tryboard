@@ -77,7 +77,7 @@ python3 "$ROOT/tools/gen_fw_src.py" "$ROOT" $(ls "$PUB/fw" | grep -v '\.json$')
 python3 "$ROOT/tools/gen_fw_zip.py" "$ROOT"
 # Third-party licences pages, one per locale (LICENSING.md rule 8, F-12b): reads dependency lists, ROMs, published firmware components, SOURCES.md
 node "$ROOT/tools/gen_licenses.mjs"
-# F-12 / F-12b: changelog pages and Atom feeds (en / zh / ja / ko), sitemap.xml, robots.txt from web/changelog.yaml (audit failures stop the build)
+# F-12 / F-12b: changelog pages and Atom feeds (en / zh / ja / ko) from web/changelog.yaml (audit failures stop the build)
 node "$ROOT/tools/gen_changelog.mjs"
 # Self-hosted fonts (P2-19): originals (third_party/fonts) -> WOFF2 subsets via fonttools in a venv (web/public/fonts).
 # Download / venv failures don't block the build: subset.py writes an empty fonts.css and pages fall back to system fonts
@@ -94,7 +94,12 @@ ls -la "$PUB/wasm/tryboard.wasm" | awk '{print "wasm", $5, "bytes"}'
 python3 "$ROOT/tools/stats.py" >/dev/null
 if [ "${1:-}" != "--no-vite" ]; then
   (cd "$ROOT/web" && npm run build --silent)
+  # S-01: prerender the first screen of home / select / lab into dist (React SSR at build time) plus canonical and JSON-LD
+  node "$ROOT/tools/seo/prerender.mjs"
   # Site-wide static OG image (DESIGN_V2 §8.5): render dist/og.png from tools/webtest/og.html and fail if any entry lacks og tags
   [ -d "$ROOT/tools/webtest/node_modules" ] || (cd "$ROOT/tools/webtest" && npm ci --silent)
   node "$ROOT/tools/webtest/og.mjs"
+  # S-01: sitemap.xml / robots.txt from the built pages, then the SEO gate (any violation exits 2 and stops the build)
+  node "$ROOT/tools/seo/sitemap.mjs"
+  node "$ROOT/tools/seo_audit.mjs"
 fi

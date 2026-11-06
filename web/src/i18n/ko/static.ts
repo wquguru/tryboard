@@ -28,7 +28,7 @@ const d: Dict = {
   "New boards, parts and lab tools in TryBoard, newest first.": "TryBoard의 새 보드, 부품, 실험대 도구를 최신순으로 소개합니다.",
   // Licenses
   "Licenses & credits · TryBoard": "라이선스 및 크레딧 · TryBoard",
-  "Open-source software, chip ROM, firmware components, fonts and 3D assets used by TryBoard and their licenses; download the full third-party notices and the SPDX bill of materials.": "TryBoard가 사용하는 오픈 소스 소프트웨어, 칩 ROM, 펌웨어 구성 요소, 글꼴, 3D 에셋과 그 라이선스입니다. 전체 제3자 고지와 SPDX 자재 명세서를 내려받을 수 있습니다.",
+  "Open-source software, chip ROM, firmware components, fonts and 3D assets used by TryBoard, with their licenses, full notices and SPDX bill of materials.": "TryBoard가 사용하는 오픈 소스 소프트웨어, 칩 ROM, 펌웨어 구성 요소, 글꼴, 3D 에셋과 그 라이선스입니다. 전체 제3자 고지와 SPDX 자재 명세서를 내려받을 수 있습니다.",
   "Updated {date}": "{date} 업데이트",
   "TryBoard itself": "TryBoard 자체",
   "The simulator core, web pages and acceptance firmware are written by the TryBoard team.": "시뮬레이터 코어, 웹 페이지, 인수 테스트 펌웨어는 TryBoard 팀이 작성합니다.",

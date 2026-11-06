@@ -28,7 +28,7 @@ const d: Dict = {
   "New boards, parts and lab tools in TryBoard, newest first.": "TryBoard 的新板子、新零件和实验台工具，最新的在前。",
   // Licenses
   "Licenses & credits · TryBoard": "授权与致谢 · 试板 TryBoard",
-  "Open-source software, chip ROM, firmware components, fonts and 3D assets used by TryBoard and their licenses; download the full third-party notices and the SPDX bill of materials.": "TryBoard 用到的开源软件、芯片 ROM、固件组件、字体和 3D 素材及其许可证；可下载完整的第三方声明和 SPDX 物料清单。",
+  "Open-source software, chip ROM, firmware components, fonts and 3D assets used by TryBoard, with their licenses, full notices and SPDX bill of materials.": "TryBoard 用到的开源软件、芯片 ROM、固件组件、字体和 3D 素材及其许可证；可下载完整的第三方声明和 SPDX 物料清单。",
   "Updated {date}": "更新于 {date}",
   "TryBoard itself": "TryBoard 本身",
   "The simulator core, web pages and acceptance firmware are written by the TryBoard team.": "模拟器内核、网页和验收固件由 TryBoard 团队编写。",

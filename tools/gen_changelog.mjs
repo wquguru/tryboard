@@ -1,6 +1,5 @@
 // F-12 / F-12b: web/changelog.yaml -> web/changelog{,.zh,.ja,.ko}.html (static, one per locale), public/changelog{,.zh,.ja,.ko}.xml (Atom),
-// sitemap.xml, robots.txt. Audits every entry first; any violation exits 2 so the build stops. Usage: node tools/gen_changelog.mjs [--in f] [--out f] [--pub dir]
-import { execFileSync } from 'node:child_process';
+// (sitemap.xml / robots.txt: tools/seo/sitemap.mjs after vite build). Audits every entry first; any violation exits 2 so the build stops. Usage: node tools/gen_changelog.mjs [--in f] [--out f] [--pub dir]
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -250,30 +249,6 @@ ${list
 `;
 }
 
-// ---- sitemap.xml + robots.txt (lastmod: newest entry for /changelog, build day for generated /licenses, else last git commit of the page)
-const gitDay = (f) => {
-  try {
-    return execFileSync('git', ['log', '-1', '--format=%cs', '--', f], { cwd: web, encoding: 'utf8' }).trim() || today;
-  } catch {
-    return today;
-  }
-};
-const lastmod = (p) => (p === '/changelog' ? newest : p === '/licenses' ? today : gitDay(p === '/' ? 'index.html' : `${p.slice(1)}.html`));
-// Static pages exist once per locale: every version gets its own <url> listing all versions + x-default (Google hreflang sitemap form)
-const LOCALIZED = new Set(['/changelog', '/licenses']);
-const urlRows = PUBLIC.flatMap((p) => {
-  if (!LOCALIZED.has(p)) return [`  <url><loc>${x(abs(p))}</loc><lastmod>${lastmod(p)}</lastmod></url>`];
-  const b = p.slice(1);
-  const alts = LOCS.map((l) => `<xhtml:link rel="alternate" hreflang="${htmlLang(l)}" href="${x(absUrl(b, l))}"/>`).join('') + `<xhtml:link rel="alternate" hreflang="x-default" href="${x(absUrl(b, 'en'))}"/>`;
-  return LOCS.map((l) => `  <url><loc>${x(absUrl(b, l))}</loc><lastmod>${lastmod(p)}</lastmod>${alts}</url>`);
-});
-const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
-${urlRows.join('\n')}
-</urlset>
-`;
-const robots = `User-agent: *\nAllow: /\nDisallow: /embed\n\nSitemap: ${abs('/sitemap.xml')}\n`;
-
 // Locale files sit next to --out / in --pub: changelog.html + changelog.zh.html ..., changelog.xml + changelog.zh.xml ...
 const outFor = (loc) => (loc === 'en' ? out : out.replace(/\.html$/, `.${loc}.html`));
 fs.mkdirSync(pub, { recursive: true });
@@ -281,6 +256,4 @@ for (const loc of LOCS) {
   fs.writeFileSync(outFor(loc), renderHtml(loc));
   fs.writeFileSync(path.join(pub, feedUrl(loc).slice(2)), renderAtom(loc));
 }
-fs.writeFileSync(path.join(pub, 'sitemap.xml'), sitemap);
-fs.writeFileSync(path.join(pub, 'robots.txt'), robots);
-console.log(`[changelog] wrote ${LOCS.map((l) => path.relative(root, outFor(l))).join(', ')} (${list.length} entries, newest ${newest}), ${LOCS.map((l) => feedUrl(l).slice(2)).join(', ')}, sitemap.xml (${urlRows.length} URLs: ${PUBLIC.join(' ')}), robots.txt`);
+console.log(`[changelog] wrote ${LOCS.map((l) => path.relative(root, outFor(l))).join(', ')} (${list.length} entries, newest ${newest}), ${LOCS.map((l) => feedUrl(l).slice(2)).join(', ')}`);

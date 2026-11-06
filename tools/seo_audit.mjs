@@ -1,0 +1,120 @@
+// PLAN S-01: SEO gate over the built site (web/dist/**/*.html, sitemap.xml, robots.txt). One summary line per page;
+// any violation exits 2 so tools/build_web.sh stops. Usage: node tools/seo_audit.mjs [dist]
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { SITE } from './static_shell.mjs';
+import { pageInfo } from './seo/sitemap.mjs';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const dist = path.resolve(process.argv[2] ?? path.join(root, 'web/dist'));
+// Visible no-JS text floor per page (characters after dropping head / script / style); home was 53 before S-01.
+const MIN_TEXT = { 'index.html': 800 };
+
+const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(d, e.name)) : e.name.endsWith('.html') ? [path.join(d, e.name)] : []));
+const decode = (s) => s.replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+const meta = (html, key) => {
+  const tag = html.match(new RegExp(`<meta (?:name|property)="${key}"[^>]*>`))?.[0];
+  return tag ? decode(tag.match(/content="([^"]*)"/)?.[1] ?? '') : null;
+};
+const visibleText = (html) =>
+  decode(
+    html
+      .replace(/<head\b[\s\S]*?<\/head>/i, ' ')
+      .replace(/<(script|style|noscript|template)\b[\s\S]*?<\/\1>/gi, ' ')
+      .replace(/<[^>]+>/g, ' '),
+  )
+    .replace(/\s+/g, ' ')
+    .trim();
+
+/** Built file for a site URL path (pages are served without .html), or null. */
+function fileFor(urlPath) {
+  const p = decodeURIComponent(urlPath).replace(/^\/+/, '');
+  for (const c of p === '' ? ['index.html'] : [p, `${p}.html`, path.join(p, 'index.html')]) {
+    const f = path.join(dist, c);
+    if (f.startsWith(dist) && fs.existsSync(f) && fs.statSync(f).isFile()) return f;
+  }
+  return null;
+}
+
+const files = walk(dist).sort();
+const pages = new Map(files.map((f) => [f, fs.readFileSync(f, 'utf8')]));
+const infoOf = new Map([...pages].map(([f, h]) => [f, pageInfo(h)]));
+let bad = 0;
+
+for (const [file, html] of pages) {
+  const rel = path.relative(dist, file);
+  const info = infoOf.get(file);
+  const errs = [];
+  const lang = html.match(/<html[^>]*\slang="([^"]*)"/)?.[1];
+  if (!lang) errs.push('<html lang> missing');
+  const title = decode(html.match(/<title>([^<]*)<\/title>/)?.[1] ?? '');
+  if (title.length < 10 || title.length > 60) errs.push(`title ${title.length} chars (10-60)`);
+  let summary = `title ${title.length}`;
+  if (info.redirect && !info.noindex) errs.push('redirect page without robots noindex');
+  if (!info.indexable && !info.noindex && !info.redirect) errs.push('no canonical and not noindex');
+  if (info.indexable) {
+    const desc = meta(html, 'description') ?? '';
+    if (desc.length < 50 || desc.length > 160) errs.push(`description ${desc.length} chars (50-160)`);
+    const c = info.canonical;
+    if (!c.startsWith(`${SITE}/`) || /\.html$|[?#]/.test(c)) errs.push(`canonical ${c} not an absolute ${SITE} URL without .html`);
+    else if (fileFor(new URL(c).pathname) !== file) errs.push(`canonical ${c} does not point at this file`);
+    for (const k of ['og:type', 'og:title', 'og:description', 'og:image', 'og:url', 'twitter:card']) if (!meta(html, k)) errs.push(`${k} missing`);
+    if (meta(html, 'og:url') && meta(html, 'og:url') !== c) errs.push('og:url differs from canonical');
+    const h1 = (html.match(/<h1[\s>]/g) ?? []).length;
+    if (h1 !== 1) errs.push(`${h1} <h1> (need exactly 1)`);
+    const lds = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)];
+    if (!lds.length) errs.push('no JSON-LD');
+    for (const m of lds) {
+      try {
+        if (!JSON.parse(m[1])['@context']) errs.push('JSON-LD without @context');
+      } catch (e) {
+        errs.push(`JSON-LD does not parse: ${e.message}`);
+      }
+    }
+    if (info.alternates.length) {
+      if (!info.alternates.some((a) => a.lang === 'x-default')) errs.push('hreflang without x-default');
+      if (!info.alternates.some((a) => a.href === c)) errs.push('hreflang set does not include this page');
+      for (const a of info.alternates) {
+        const f = a.href.startsWith(`${SITE}/`) ? fileFor(new URL(a.href).pathname) : null;
+        if (!f) errs.push(`hreflang ${a.lang} -> ${a.href} not built`);
+        else if (!infoOf.get(f).alternates.some((b) => b.href === c)) errs.push(`hreflang ${a.lang} -> ${a.href} does not link back`);
+      }
+    }
+    const text = visibleText(html).length;
+    if (text < (MIN_TEXT[rel] ?? 0)) errs.push(`no-JS text ${text} chars (< ${MIN_TEXT[rel]})`);
+    summary += ` · desc ${desc.length} · h1 ${h1} · ld ${lds.length} · hreflang ${info.alternates.length} · text ${text}`;
+  } else summary += info.redirect ? ' · redirect, noindex' : info.noindex ? ' · noindex' : ' · no canonical';
+  // Internal links must resolve to a built file (queries and fragments are app state, not separate pages).
+  const dead = new Set();
+  for (const m of html.matchAll(/<a\b[^>]*\shref="([^"]*)"/g)) {
+    const href = decode(m[1]);
+    if (/^(#|mailto:|tel:|javascript:)/.test(href)) continue;
+    const u = new URL(href, `${SITE}/${rel.split(path.sep).join('/')}`);
+    if (u.origin !== new URL(SITE).origin) continue;
+    if (!fileFor(u.pathname)) dead.add(href);
+  }
+  if (dead.size) errs.push(`dead links: ${[...dead].slice(0, 5).join(' ')}`);
+  console.log(`${errs.length ? 'FAIL' : 'PASS'} ${rel.padEnd(20)} ${summary}${errs.length ? `\n     - ${errs.join('\n     - ')}` : ''}`);
+  bad += errs.length;
+}
+
+// Sitemap: exactly the indexable pages, no noindex / redirect pages; robots keeps /embed out and names the sitemap.
+const smErr = [];
+const sm = fs.existsSync(path.join(dist, 'sitemap.xml')) ? fs.readFileSync(path.join(dist, 'sitemap.xml'), 'utf8') : '';
+if (!sm) smErr.push('sitemap.xml missing');
+const locs = [...sm.matchAll(/<loc>([^<]*)<\/loc>/g)].map((m) => decode(m[1]));
+for (const l of locs) {
+  const f = l.startsWith(`${SITE}/`) ? fileFor(new URL(l).pathname) : null;
+  if (!f) smErr.push(`sitemap ${l}: no built page`);
+  else if (!infoOf.get(f).indexable) smErr.push(`sitemap ${l}: page is not indexable (noindex, redirect or no canonical)`);
+}
+for (const [f, i] of infoOf) if (i.indexable && !locs.includes(i.canonical)) smErr.push(`${path.relative(dist, f)} missing from sitemap`);
+const robots = fs.existsSync(path.join(dist, 'robots.txt')) ? fs.readFileSync(path.join(dist, 'robots.txt'), 'utf8') : '';
+if (!/^Disallow: \/embed$/m.test(robots)) smErr.push('robots.txt lacks Disallow: /embed');
+if (!robots.includes(`Sitemap: ${SITE}/sitemap.xml`)) smErr.push('robots.txt lacks the Sitemap line');
+console.log(`${smErr.length ? 'FAIL' : 'PASS'} sitemap.xml          ${locs.length} URLs${smErr.length ? `\n     - ${smErr.join('\n     - ')}` : ''}`);
+bad += smErr.length;
+
+console.log(`[seo_audit] ${pages.size} pages, ${bad} violation(s)`);
+process.exit(bad ? 2 : 0);

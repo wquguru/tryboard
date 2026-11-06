@@ -87,6 +87,9 @@ export function page({ locale = 'en', base, title, description, css, label, main
         : `<a href="${h}" class="flex h-11 items-center text-[15px] text-muted hover:text-fg">${text}</a>`,
     )
     .join('\n        ');
+  // PLAN S-01: every indexable page carries a breadcrumb (home > this page) for search results.
+  const crumbs = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'TryBoard', item: `${SITE}/` }, { '@type': 'ListItem', position: 2, name: label, item: absUrl(base, locale) }] };
+  head += `\n    <script type="application/ld+json">${JSON.stringify(crumbs).replace(/</g, '\\u003c')}</script>`;
   const alt = LOCS.map((l) => `\n    <link rel="alternate" hreflang="${htmlLang(l)}" href="${absUrl(base, l)}" />`).join('') + `\n    <link rel="alternate" hreflang="x-default" href="${absUrl(base, 'en')}" />`;
   return `<!doctype html>
 <html lang="${htmlLang(locale)}">

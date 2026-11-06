@@ -7,7 +7,7 @@ import './home.css';
 import { App } from './App';
 import { t } from '../i18n';
 
-document.title = t('TryBoard · Free online lab for AI hardware projects');
+document.title = t('ESP32 Simulator Online · Run Real Firmware Free | TryBoard');
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

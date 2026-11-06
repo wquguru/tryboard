@@ -9,7 +9,12 @@ import { bomTotal, getTemplate, templatePicks } from '../catalog/templates';
 import { HOME_WORKS } from '../app/works';
 import type { WorkDef } from '../app/types';
 import { showcase, startLive } from './cards';
-import { t } from '../i18n';
+import { locale, t } from '../i18n';
+// Crawlable copy (PLAN S-01): the same file feeds the build-time prerender, page titles and JSON-LD, so they cannot drift.
+import seo from '../../../tools/seo/copy.json';
+
+// Chips and FAQ are English until S-02 adds per-locale copy; FAQPage JSON-LD must match this visible text.
+const SEO = (seo as Record<string, typeof seo.en | undefined>)[locale]?.home ?? seo.en.home;
 
 const STEPS: [string, string][] = [
   [t('Shop'), t('Make a parts list and check prices; no need to buy yet')],
@@ -32,9 +37,10 @@ export function App() {
       <main className="mx-auto w-full max-w-[1200px] flex-1 px-6 pb-16 max-sm:px-4 max-sm:pb-12">
         <section className="grid grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] items-center gap-12 pt-[72px] pb-14 max-[900px]:grid-cols-1 max-[900px]:gap-8 max-sm:pt-6 max-sm:pb-6">
           <div className="flex flex-col gap-4">
+            <p className="m-0 font-mono text-[12px] tracking-[0.04em] text-accent-ink">{t(seo.en.home.eyebrow)}</p>
             <h1 className="text-[40px] font-semibold leading-[1.2] tracking-[-0.01em] text-balance max-sm:text-[28px]">
               {/* CJK breaks anywhere and would split words: translations mark phrase chunks with |, lines break only between them. */}
-              {t('TryBoard: a completely free online lab for AI hardware').split('|').map((c) => (
+              {t(seo.en.home.h1).split('|').map((c) => (
                 <Fragment key={c}>
                   <span className="inline-block">{c.trimEnd()}</span>
                   {/* A trailing space inside an inline-block collapses; keep it outside so ko words stay apart. */}
@@ -42,7 +48,7 @@ export function App() {
                 </Fragment>
               ))}
             </h1>
-            <p className="text-[15px] text-muted">{t('Realistic 3D animation that runs your real firmware')}</p>
+            <p className="text-[15px] text-muted">{t(seo.en.home.lede)}</p>
             {/* Dragging firmware in is awkward on a phone (DESIGN_V2 §5), so the second button becomes the board picker. */}
             <div className="flex flex-wrap gap-2 max-md:grid max-md:grid-cols-2">
               <Button asChild variant="default" className="px-[18px] text-[13px] max-md:h-12 max-md:rounded-xl max-md:text-[14px] max-md:font-bold">
@@ -89,9 +95,51 @@ export function App() {
             {t('Find the fault: four broken benches to repair →')}
           </a>
         </p>
+        <Chips />
+        <Faq />
       </main>
       <SiteFooter />
     </div>
+  );
+}
+
+function Chips() {
+  return (
+    <section aria-labelledby="chips" className="mt-12 border-t border-line pt-4 max-sm:mt-8">
+      <h2 id="chips" className="mb-3.5 text-[15px] font-medium">
+        {t(seo.en.home.chipsTitle)}
+      </h2>
+      <ul className="grid grid-cols-3 gap-4 max-[900px]:grid-cols-1 max-md:gap-2.5">
+        {SEO.chips.map((c) => (
+          <li key={c.name} className="rounded-xl border border-line bg-surface px-4 py-3.5">
+            <h3 className="text-[16px] font-medium">{c.name}</h3>
+            <span className="font-mono text-[11px] text-muted">{c.core}</span>
+            <p className="mt-1.5 text-[12px] leading-[1.5] text-muted">{c.text}</p>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function Faq() {
+  return (
+    <section aria-labelledby="faq" className="mt-12 border-t border-line pt-4 max-sm:mt-8">
+      <h2 id="faq" className="mb-2 text-[15px] font-medium">
+        {t(seo.en.home.faqTitle)}
+      </h2>
+      {SEO.faq.map((f) => (
+        <details key={f.q} className="group border-b border-line-soft">
+          <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 py-2 text-[14px] font-medium [&::-webkit-details-marker]:hidden">
+            {f.q}
+            <span aria-hidden="true" className="font-mono text-muted group-open:rotate-45">
+              +
+            </span>
+          </summary>
+          <p className="max-w-[760px] pb-3 text-[13px] text-muted">{f.a}</p>
+        </details>
+      ))}
+    </section>
   );
 }
 

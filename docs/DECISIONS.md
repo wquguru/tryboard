@@ -2130,3 +2130,13 @@
 - 决定：用户这次的指令就是 §10 要求的生产部署许可（仅限 S 批）；Search Console / Bing 站长平台需要账号，仍由人做。
 - 理由：线上首页去掉脚本只剩 53 个字符，是排名的第一瓶颈；闸门防回退。
 - 备选：整站改 SSR 框架（Next / Astro，新依赖 + 重写路由，否决）；只加 `<noscript>`（爬虫权重低、与可见内容不一致，否决）；`/zh/` 目录（否决，同上）。
+
+## 2026-11-06 S-01：预渲染与 SEO 闸门的实现
+- 决定：`tools/seo/prerender.mjs` 在 vite build 之后用 Vite `ssrLoadModule` + react-dom/server `renderToString` 渲染首页 / 选板的 App，写进 `#root` 里一个 `<div data-pr style="display:contents">`；客户端仍用 `createRoot`（不改 hydrateRoot），挂载时整块替换。主题图标、语言等只在浏览器才知道，hydrate 会报不一致。
+- 决定：非英语访客（`?lang`、`tb-lang`、navigator.languages，与 detectLocale 同序）由 head 里一段内联脚本给 `<html>` 加 `data-pr-hide`，预渲染块 `visibility:hidden`，避免英文闪一下再变中文；实验台的静态说明块总是隐藏（只给无 JS 读者和爬虫）。英文挂载前后同一份 React 输出，不跳动。
+- 决定：实验台不能在 Node 里渲染（three.js / wasm），用 copy.json 里的 h1 + 两段介绍 + 三个链接组成的内联样式静态块。
+- 决定：首页新增「支持的芯片」和「常见问题」两节（真实能力，与 JSON-LD FAQPage 同源 copy.json）；zh / ja / ko 暂显示英文，S-02 再翻译。H1 / 导语 / 标题 / 选板标题已有四语。
+- 决定：`/home`、`/advisor` 改用 Cloudflare Pages `web/public/_redirects` 301；`levels.html` 仍是 HTML 跳转页（要把 `#04` 映射成 `?work=&cp=`），noindex。home.html / advisor.html 继续留在构建里供 dev / preview 与 levels.mjs 使用。
+- 决定：sitemap.xml / robots.txt 从 gen_changelog.mjs 挪到 `tools/seo/sitemap.mjs`，在预渲染和 og.mjs 之后按「有 canonical、非 noindex、非跳转」自动收页；`tools/seo_audit.mjs` 最后跑，有违规 exit 2。
+- 理由：零新依赖（react-dom/server 已在 react-dom 里，Vite 已有）；与 S 批「首屏进 HTML、挂载接管」一致。
+- 备选：hydrateRoot（需先消除主题 / 语言差异，否决）；Puppeteer 抓渲染后的 DOM（构建要起浏览器、慢、易抖，否决）；每种语言各出一份预渲染 HTML（属于 S-02 多语言落地页范围，留待 S-02）。

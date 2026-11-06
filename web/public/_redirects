@@ -1,0 +1,7 @@
+# Cloudflare Pages redirects (PLAN S-01). Old URLs that need no query / hash mapping get a real 301; Pages keeps the
+# query string and browsers keep the #fragment. /levels stays an HTML redirect page (it maps #04 -> ?work=&cp=, noindex).
+# home.html / advisor.html remain in the build for dev / preview, which do not read this file.
+/home          /        301
+/home.html     /        301
+/advisor       /select  301
+/advisor.html  /select  301

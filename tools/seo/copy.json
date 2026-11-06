@@ -1,0 +1,89 @@
+{
+  "en": {
+    "pages": {
+      "index": {
+        "title": "ESP32 Simulator Online · Run Real Firmware Free | TryBoard",
+        "description": "Run your real ESP32-C3, ESP32-S3 or ESP32 firmware in the browser, wire parts on a 3D breadboard and learn what to buy. Free, no sign-up."
+      },
+      "select": {
+        "title": "Pick an ESP32 Board for Your Project | TryBoard",
+        "description": "Describe your project and get an ESP32 chip, board, parts list, pin map and power estimate, each marked simulated, estimated or needs hardware.",
+        "crumb": "Pick a board"
+      },
+      "app": {
+        "title": "ESP32 Lab · Run Firmware on a 3D Breadboard | TryBoard",
+        "description": "Drop in the flash.bin from ESP-IDF or Arduino, wire LEDs, sensors and displays on a 3D breadboard and watch the same binary run in your browser.",
+        "crumb": "Lab",
+        "h1": "TryBoard lab: run ESP32 firmware on a 3D breadboard",
+        "intro": [
+          "The lab boots the flash.bin your ESP-IDF or Arduino build produced on an instruction-level ESP32-C3, ESP32-S3 or classic ESP32 core, wired to LEDs, buttons, sensors and displays on a 3D breadboard.",
+          "Every project walks through four steps: shop for parts, run the firmware against checkpoints, fit it in a case and preview the finished product. Each result is labelled simulated, behavioural, estimated or needs hardware."
+        ],
+        "links": [
+          [
+            "./app?work=blank#bench",
+            "Open an empty bench and drop in your firmware"
+          ],
+          [
+            "./select",
+            "Not sure which board? Pick a board first"
+          ],
+          [
+            "./",
+            "Browse example projects"
+          ]
+        ]
+      }
+    },
+    "home": {
+      "eyebrow": "FREE · NO SIGN-UP · RUNS IN YOUR BROWSER",
+      "h1": "ESP32 simulator that runs your real firmware",
+      "lede": "Drop in the flash.bin your ESP-IDF or Arduino build produced and watch it run on a 3D breadboard, instruction by instruction. Check a project step by step and know which chip and parts to buy before you order anything.",
+      "chipsTitle": "Supported chips",
+      "chips": [
+        {
+          "name": "ESP32-C3",
+          "core": "RISC-V, single core",
+          "text": "GPIO, UART, PWM, I2C sensors and displays, SPI LCDs, ADC, RMT (WS2812 strips, ultrasonic), I2S audio, Wi-Fi with HTTP and MQTT on a virtual network, and BLE peripherals with a virtual phone (behavioural model)."
+        },
+        {
+          "name": "ESP32-S3",
+          "core": "Xtensa LX7, dual core, PSRAM",
+          "text": "The same peripherals as the C3 apart from BLE, plus USB HID keyboard and CDC serial, pulse-counter encoders, IMUs, touch panels and round or AMOLED displays."
+        },
+        {
+          "name": "ESP32",
+          "core": "Xtensa LX6, dual core",
+          "text": "GPIO, UART, PWM and I2C with virtual displays and sensors. Wi-Fi starts but does not connect yet; ADC, RMT, SPI and BLE are not modelled on this chip."
+        }
+      ],
+      "faqTitle": "Frequently asked questions",
+      "faq": [
+        {
+          "q": "Is TryBoard free?",
+          "a": "Yes. TryBoard runs in your browser with no account and no sign-up. The simulator core is WebAssembly and runs on your own device."
+        },
+        {
+          "q": "Which firmware can I run?",
+          "a": "The flash.bin from an ESP-IDF or Arduino-ESP32 build, or a merged full image starting at 0x0. Builds from ESP-IDF 5.5 and Arduino-ESP32 core 3.3 are tested, and you do not rebuild anything for the simulator."
+        },
+        {
+          "q": "How is this different from a code-level emulator?",
+          "a": "TryBoard emulates the CPU instruction by instruction (RISC-V for ESP32-C3, Xtensa for ESP32-S3 and ESP32) and boots the original mask ROM, so the binary you would flash is the binary that runs. The same firmware gives the same result on every run."
+        },
+        {
+          "q": "Which parts can I wire up?",
+          "a": "LEDs, buttons, servos, buzzers, WS2812 strips, I2C sensors such as BME280 and MPU6050, SSD1306 OLEDs, SPI LCDs, ultrasonic rangers, rotary encoders and more. Sensors read the 3D scene: an ultrasonic ranger casts a ray and an IMU follows the physics."
+        },
+        {
+          "q": "Can the simulator replace testing on a real board?",
+          "a": "No. Every result is labelled simulated, behavioural, estimated or needs hardware. Radio range, antennas, analog noise and strict timing can only be confirmed on a real board, and TryBoard lists which checks those are."
+        },
+        {
+          "q": "Do I need to install anything?",
+          "a": "No. A recent desktop or phone browser is enough. The 3D bench uses WebGPU where available and falls back to WebGL2."
+        }
+      ]
+    }
+  }
+}
