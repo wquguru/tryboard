@@ -175,6 +175,8 @@ function WorkCard({ w, live, onToggle }: { w: WorkDef; live: boolean; onToggle: 
       <div
         ref={prev}
         data-show={w.id}
+        // Idle previews are illustrations (no-op handlers): inert keeps their SVG controls out of tab order and the a11y tree.
+        inert={!live}
         className={cn(
           'wk-prev flex w-[52%] flex-none items-center [background:var(--stage-bg)] [&>*]:w-full',
           live ? 'max-md:w-full' : 'max-md:size-[84px] max-md:justify-center max-md:overflow-hidden max-md:rounded-[10px] max-md:[&>*]:w-[150px] max-md:[&>*]:max-w-none max-md:[&>*]:flex-none',

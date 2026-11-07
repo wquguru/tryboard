@@ -24,9 +24,10 @@ function Brand({ subtitle }: { subtitle?: string }) {
     <a className="inline-flex flex-none items-center gap-1.5 max-md:min-h-11 max-md:gap-2" href={HOME} aria-label={t('TryBoard home')}>
       <Logo size={22} className="max-md:size-[26px]" />
       <b className="text-[14px] max-md:text-[17px]">{t('TryBoard')}</b>
+      {/* Wordmark and section name are visual only, so the link name stays "TryBoard home" (axe label-content-name-mismatch). */}
       {/* Only the Chinese UI shows the Latin wordmark next to the native name (I18N §2 brand rule). */}
-      {locale === 'zh' && <span className={cn('font-mono text-[10px] tracking-[0.08em] text-muted', subtitle && 'max-md:hidden')}>TRYBOARD</span>}
-      {subtitle && <span className="ml-0.5 hidden text-[13px] text-muted max-md:inline">· {subtitle}</span>}
+      {locale === 'zh' && <span aria-hidden className={cn('font-mono text-[10px] tracking-[0.08em] text-muted', subtitle && 'max-md:hidden')}>TRYBOARD</span>}
+      {subtitle && <span aria-hidden className="ml-0.5 hidden text-[13px] text-muted max-md:inline">· {subtitle}</span>}
     </a>
   );
 }

@@ -80,12 +80,13 @@ const langScript = (base, loc) =>
 
 /** Whole page. base = file name without locale ('licenses', 'weather'); dir = its subdirectory ('projects') or ''; title / description
  *  are plain text; label is the plain current-page name; crumbs = [name, absolute URL] between home and this page; main is the body HTML. */
-export function page({ locale = 'en', base, dir = '', title, description, css, label, main, head = '', script = '', crumbs: mid = [] }) {
+export function page({ locale = 'en', base, dir = '', title, description, css, label, main, head = '', script = '', crumbs: mid = [], notFound = false }) {
   const T = translator(locale);
-  const up = dir ? '../' : './';
+  // notFound (S-04 404.html): served at any depth, so links are root-absolute; noindex, no canonical / hreflang / language switch.
+  const up = notFound ? '/' : dir ? '../' : './';
   const full = dir ? `${dir}/${base}` : base;
   const HOME = nav(locale, up)[0][0];
-  const brand = `<a class="inline-flex flex-none items-center gap-1.5 max-md:min-h-11 max-md:gap-2" href="${HOME}" aria-label="${esc(T('TryBoard home'))}">${LOGO(22).replace('<svg ', '<svg class="max-md:size-[26px]" ')}<b class="text-[14px] max-md:text-[17px]">TryBoard</b><span class="font-mono text-[10px] tracking-[0.08em] text-muted max-md:hidden">TRYBOARD</span><span class="ml-0.5 hidden text-[13px] text-muted max-md:inline">· ${esc(label)}</span></a>`;
+  const brand = `<a class="inline-flex flex-none items-center gap-1.5 max-md:min-h-11 max-md:gap-2" href="${HOME}" aria-label="${esc(T('TryBoard home'))}">${LOGO(22).replace('<svg ', '<svg class="max-md:size-[26px]" ')}<b class="text-[14px] max-md:text-[17px]">TryBoard</b><span aria-hidden="true" class="font-mono text-[10px] tracking-[0.08em] text-muted max-md:hidden">TRYBOARD</span><span aria-hidden="true" class="ml-0.5 hidden text-[13px] text-muted max-md:inline">· ${esc(label)}</span></a>`;
   const pages = PAGES.map(([b, text]) => [pageUrl(b, locale, up), esc(T(text)), b === full]);
   const bottom = pages
     .map(([h, text, cur]) =>
@@ -97,7 +98,7 @@ export function page({ locale = 'en', base, dir = '', title, description, css, l
   // PLAN S-01: every indexable page carries a breadcrumb (home > this page) for search results.
   const trail = [['TryBoard', `${SITE}/`], ...mid, [label, absUrl(full, locale)]];
   const crumbs = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: trail.map(([name, item], i) => ({ '@type': 'ListItem', position: i + 1, name, item })) };
-  head += `\n    <script type="application/ld+json">${JSON.stringify(crumbs).replace(/</g, '\\u003c')}</script>`;
+  if (!notFound) head += `\n    <script type="application/ld+json">${JSON.stringify(crumbs).replace(/</g, '\\u003c')}</script>`;
   const alt = LOCS.map((l) => `\n    <link rel="alternate" hreflang="${htmlLang(l)}" href="${absUrl(full, l)}" />`).join('') + `\n    <link rel="alternate" hreflang="x-default" href="${absUrl(full, 'en')}" />`;
   return `<!doctype html>
 <html lang="${htmlLang(locale)}">
@@ -105,16 +106,15 @@ export function page({ locale = 'en', base, dir = '', title, description, css, l
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <!-- Language before first paint (F-12b; same keys as web/src/i18n/index.ts), then theme (web/src/theme.ts: tb-theme, else the system setting) -->
-    ${langScript(base, locale)}
+    ${notFound ? '' : langScript(base, locale)}
     <script>try{var t=localStorage.getItem('tb-theme')}catch(e){}document.documentElement.dataset.theme=t==='dark'||t==='light'?t:matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'</script>
     <title>${esc(title)}</title>
     <meta name="description" content="${esc(description)}" />
-    <link rel="canonical" href="${absUrl(full, locale)}" />${alt}
+    ${notFound ? '<meta name="robots" content="noindex" />' : `<link rel="canonical" href="${absUrl(full, locale)}" />${alt}`}
     <!-- Share card (DESIGN_V2 §8.5): og.png is rendered at build time by tools/webtest/og.mjs; og:image is absolute on the site domain (DECISIONS 2026-10-22) -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="TryBoard" />
-    <meta property="og:url" content="${absUrl(full, locale)}" />
-    <meta property="og:locale" content="${htmlLang(locale).replace('-', '_')}" />
+    ${notFound ? '' : `<meta property="og:url" content="${absUrl(full, locale)}" />\n`}    <meta property="og:locale" content="${htmlLang(locale).replace('-', '_')}" />
     <meta property="og:title" content="${esc(title)}" />
     <meta property="og:description" content="${esc(description)}" />
     <meta property="og:image" content="https://tryboard.indaloop.app/og.png" />
@@ -134,7 +134,7 @@ export function page({ locale = 'en', base, dir = '', title, description, css, l
       ${brand}
       <nav aria-label="${esc(T('Site'))}" class="flex flex-wrap gap-0.5 max-md:hidden">${nav(locale, up).map(([h, text]) => `<a href="${h}" class="${NAV_LINK}">${esc(T(text))}</a>`).join('')}</nav>
       <div class="ml-auto flex items-center gap-2 max-md:hidden">
-        ${langSelect(locale, T)}
+        ${notFound ? '' : langSelect(locale, T)}
         <button type="button" id="themeBtn" class="theme-btn inline-flex size-8 flex-none cursor-pointer items-center justify-center rounded-md border border-line bg-surface text-fg transition-colors hover:border-hover-line"></button>
       </div>
       <button type="button" id="siteMenu" aria-label="${esc(T('Menu'))}" aria-haspopup="dialog" aria-expanded="false" aria-controls="siteDrawer" class="ml-auto hidden size-11 flex-none cursor-pointer items-center justify-center rounded-[10px] text-fg hover:bg-field max-md:inline-flex">${ICON('M4 7h16M4 12h16M4 17h16')}</button>
@@ -142,7 +142,7 @@ export function page({ locale = 'en', base, dir = '', title, description, css, l
     <!-- Mobile menu drawer: same structure as MobileMenu in web/src/ui/site.tsx (no Radix here; the script below handles open / close, Esc and focus) -->
     <div id="siteDrawer" role="dialog" aria-modal="true" aria-label="${esc(T('Site menu'))}" hidden class="fixed inset-0 z-50 flex flex-col overflow-y-auto bg-bg text-fg animate-[tb-drop_.18s_ease-out] [&[hidden]]:hidden">
       <div class="flex h-[52px] flex-none items-center gap-2 border-b border-line-soft pr-2 pl-4">
-        <a class="inline-flex flex-none items-center gap-2" href="${HOME}" aria-label="${esc(T('TryBoard home'))}">${LOGO(26)}<b class="text-[17px]">TryBoard</b><span class="font-mono text-[10px] tracking-[0.08em] text-muted">TRYBOARD</span></a>
+        <a class="inline-flex flex-none items-center gap-2" href="${HOME}" aria-label="${esc(T('TryBoard home'))}">${LOGO(26)}<b class="text-[17px]">TryBoard</b><span aria-hidden="true" class="font-mono text-[10px] tracking-[0.08em] text-muted">TRYBOARD</span></a>
         <button type="button" id="siteClose" aria-label="${esc(T('Close menu'))}" class="ml-auto inline-flex size-11 cursor-pointer items-center justify-center rounded-[10px] hover:bg-field">${ICON('M6 6l12 12M18 6L6 18')}</button>
       </div>
       <nav aria-label="${esc(T('Site'))}" class="flex flex-col px-4 py-2">${nav(locale, up).map(([h, text]) => `<a href="${h}" class="flex h-16 items-center justify-between border-b border-line-soft text-[20px] font-bold text-fg">${esc(T(text))}<span class="text-muted">${ICON('M9 6l6 6-6 6', 18)}</span></a>`).join('')}</nav>
@@ -151,9 +151,9 @@ export function page({ locale = 'en', base, dir = '', title, description, css, l
         <div class="flex min-h-12 items-center justify-between text-[15px]">${esc(T('Dark mode'))}
           <div role="radiogroup" aria-label="${esc(T('Dark mode'))}" class="flex rounded-[10px] bg-field p-[3px] text-[13px]"><button type="button" role="radio" data-theme-pref="system" class="${SEG}">${esc(T('System'))}</button><button type="button" role="radio" data-theme-pref="light" class="${SEG}">${esc(T('Light'))}</button><button type="button" role="radio" data-theme-pref="dark" class="${SEG}">${esc(T('Dark'))}</button></div>
         </div>
-        <div class="flex min-h-12 items-center justify-between gap-3 text-[15px]">${esc(T('Language'))}
+        ${notFound ? '' : `<div class="flex min-h-12 items-center justify-between gap-3 text-[15px]">${esc(T('Language'))}
           ${langSelect(locale, T)}
-        </div>
+        </div>`}
         ${bottom}
       </div>
     </div>

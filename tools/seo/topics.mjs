@@ -7,6 +7,7 @@ import { absUrl, esc, LOCS, page, SITE } from '../static_shell.mjs';
 import { PROCURE_TEMPLATES } from '../../web/src/catalog/templates.ts';
 import { getPart } from '../../web/src/catalog/parts.ts';
 import { WORKS } from '../../web/src/app/works.ts';
+import { LOCALES } from '../../web/src/i18n/index.ts';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '../..');
 const WEB = join(ROOT, 'web');
@@ -121,7 +122,7 @@ function projectPage(loc, p) {
       <p class="lede">${esc(stop(C, blurb))} ${esc(fill(C.ui.lede2, { board: boardName }))}</p>
       <div class="mt-3 flex flex-wrap gap-1.5">${[chipName, ...meta.tags].map(tag).join('')}</div>
       <div class="mt-5 flex flex-wrap items-center gap-2">
-        <a id="openLab" class="${BTN} bg-accent text-white hover:opacity-90 dark:text-bg" href="${labUrl}">${esc(C.ui.openLab)}</a>
+        <a id="openLab" class="${BTN} bg-accent-strong text-on-accent hover:opacity-90" href="${labUrl}">${esc(C.ui.openLab)}</a>
         <a class="${BTN} border border-line text-fg hover:border-hover-line" href="#parts">${esc(C.ui.seeParts)}</a>
       </div>
 
@@ -203,7 +204,7 @@ function chipPage(loc, slug) {
       ${
         mine.length
           ? `<ul class="links">${mine.map((p) => `<li><a href="../projects/${p.t.id}${sur(loc)}">${esc(tr(loc, p.w.title))}</a> <span class="text-muted">· ${esc(p.meta.tags.join(' · '))}</span></li>`).join('')}</ul>`
-          : `<p>${esc(C.ui.noProjects)}</p><p class="mt-3"><a class="${BTN} bg-accent text-white hover:opacity-90 dark:text-bg" href="../app?work=blank#bench">${esc(C.ui.openBlank)}</a></p>`
+          : `<p>${esc(C.ui.noProjects)}</p><p class="mt-3"><a class="${BTN} bg-accent-strong text-on-accent hover:opacity-90" href="../app?work=blank#bench">${esc(C.ui.openBlank)}</a></p>`
       }
       ${faqHtml(C, K.faq)}
       <h2 id="related">${esc(C.ui.relatedTitle)}</h2>
@@ -232,6 +233,20 @@ function chipsIndex(loc) {
   return page({ locale: loc, base: 'chips', title: P.title, description: P.description, css: './src/seo/topics.css', label: C.ui.chips, main });
 }
 
+/** PLAN S-04: Pages serves 404.html (status 404) for unknown paths instead of the SPA fallback; noindex, links are
+ *  root-absolute because it answers at any depth. One English page plus each language's own home link. */
+function notFoundPage() {
+  const C = COPY.en;
+  const main = `<main class="${MAIN}">
+      <p class="font-mono text-[12px] text-muted">404</p>
+      <h1>Page not found</h1>
+      <p class="lede">This address does not exist on TryBoard (it may have moved). Pick up from one of these pages instead.</p>
+      <p class="mt-6 flex flex-wrap gap-2"><a class="${BTN} bg-accent-strong text-on-accent hover:opacity-90" href="/projects">${esc(C.ui.projects)}</a><a class="${BTN} border border-line bg-surface text-fg hover:border-hover-line" href="/chips">${esc(C.ui.chips)}</a><a class="${BTN} border border-line bg-surface text-fg hover:border-hover-line" href="/select">Pick a board</a></p>
+      <h2>Home in your language</h2>
+      <ul class="links">${LOCALES.map((l) => `<li lang="${l.html}"><a href="/${l.id === 'en' ? '' : `index.${l.id}`}">TryBoard · ${esc(l.label)}</a></li>`).join('')}</ul>
+    </main>`;
+  return page({ base: '404', title: 'Page not found · TryBoard', description: 'This page does not exist on TryBoard. Browse projects, chips or the board picker instead.', css: './src/seo/topics.css', label: 'Page not found', main, notFound: true });
+}
 // Regenerate from scratch so a removed project or chip leaves no stale page behind.
 for (const d of ['projects', 'chips']) {
   rmSync(join(WEB, d), { recursive: true, force: true });
@@ -249,4 +264,5 @@ for (const loc of LOCS) {
   for (const p of projects) put(`projects/${p.t.id}${s}.html`, projectPage(loc, p));
   for (const slug of Object.keys(CHIP_NAME)) put(`chips/${slug}${s}.html`, chipPage(loc, slug));
 }
+put('404.html', notFoundPage());
 console.log(`topics: ${out.length} pages (${projects.length} projects, ${Object.keys(CHIP_NAME).length} chips, ${LOCS.length} locales)`);

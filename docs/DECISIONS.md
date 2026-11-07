@@ -2163,3 +2163,14 @@
 - 已知限制：catalog 里部分零件的英文名本身带全角标点（如「0.96″ OLED（SSD1306，I2C，128×64）」），专题页照原样显示，留给 catalog 修。首页 copy.json 对经典 ESP32 能力的描述（Wi-Fi / ADC / RMT / SPI / BLE 未建模）与 STATUS 已不一致，芯片页按 STATUS 写，首页文案待另行更新。
 - 备选：子目录 `/zh/projects/...`（与 F-12b 冲突，否决）；查询参数 `?id=`（爬虫不友好，否决）；运行时 React 渲染专题页（无 JS 爬虫看不到正文，否决）。
 - 走查环境备注：agent-browser 的 eval 在工作树隔离下被拒，横向滚动改用 puppeteer 测量；mobile.mjs 新增 14 项全过，实验室相关 13 项失败与 S-02 记录一致，与本项无关。
+
+## 2026-11-06 S-04：首页 Core Web Vitals 与真 404
+
+- 决定：首页改为 hydrateRoot 预渲染标记（`web/src/ui/mount.ts`），推翻 S-01「客户端 createRoot 替换」的做法。原因（实测）：createRoot 替换 DOM 会产生新的 LCP 条目，LCP 被钉在 React 挂载时刻（puppeteer 4×CPU：无 JS 216 ms，有 JS ~430 ms），Lighthouse 移动端 LCP 3.2 s。仅在预渲染语言 = 访客语言且未隐藏时 hydrate，其余仍 createRoot。
+- 决定：首页入口 `<script type=module>` 改为首帧后（rAF + setTimeout，1 s 兜底给后台标签页）动态 import，modulepreload 和 R-20 字典预载同时注入。实验：只删 preload 89、只推迟 + createRoot 92 但 LCP 3.3、只 hydrate 86、hydrate + 推迟 + 去掉 head 中 preload 98（LCP 2.0）。
+- 决定：ThemeToggle 用 useSyncExternalStore（server snapshot = 亮色，与预渲染一致），暗色访客 hydrate 不报文字 / 属性不匹配，挂载后切到真实主题。
+- 决定：构建时 preload 拉丁字体切片（消除 /index.ko 0.067 的换字体 CLS）；`__TB_ASSETS__` 与字典预载脚本改 `injectTo: 'head'`，保证 `<meta charset>` 在前 1024 字节。
+- 决定：首页闲置作品预览加 `inert`（插画里的 SVG 控件不进 tab 序和可访问树）；Brand 中 TRYBOARD / 副标题 aria-hidden；专题页主按钮改 `bg-accent-strong text-on-accent`、选型页手机底栏副标题去掉 opacity，修对比度。
+- 决定：真 404：topics.mjs 生成 `404.html`（英文 + 四语首页链接，noindex，无 canonical / hreflang / 语言切换），Pages 有根目录 404.html 时对未知路径返回 404 而不是 SPA 回退 200；因为它在任意深度路径下返回，prerender 把 Vite 产出的 `./` 资源路径改成 `/`；seo_audit 要求它 noindex。合法路由（90 个构建页、/app?work=…、_redirects）全部验证不受影响。
+- 未做：`/select` 仍 createRoot（`useMobile()` 用 matchMedia 在手机上渲染另一棵树，hydrate 必然不匹配），移动端 LCP 2.9 s 未达 2.5 s 目标（性能分 91）。要达标需把选型页手机 / 桌面布局改成纯 CSS 响应式，属于界面重构，留待后续。
+- 备选：首页也保持 createRoot 只推迟入口（LCP 不降，否决）；内联关键 CSS（首屏 CSS 已小，收益不及 LCP 根因，未做）；404 用四语各一页（Pages 只认一个 404.html，否决）。

@@ -17,6 +17,8 @@ const topicDir = (d: string) => {
   return existsSync(dir) ? Object.fromEntries(readdirSync(dir).filter((f) => f.endsWith('.html')).map((f) => [`${d}-${f.slice(0, -5).replace('.', '-')}`, `${d}/${f}`])) : {};
 };
 const topics = { ...staticPages('projects'), ...staticPages('chips'), ...topicDir('projects'), ...topicDir('chips') };
+// S-04: 404.html (same generator) makes Pages answer unknown paths with a real 404 instead of the SPA fallback
+if (existsSync(new URL('./404.html', import.meta.url))) Object.assign(topics, { 'not-found': '404.html' });
 // /changelog.zh has a dot, so the dev / preview servers' extensionless -> .html fallback skips it; Pages serves it like /changelog.
 // index / select locale copies (S-02) exist only in dist, so dev serves the English entry and the page reads the suffix itself.
 const LOCALE_PAGE = /^(\/(licenses|changelog|index|select|projects|chips|(?:projects|chips)\/[\w-]+)\.(?:zh|ja|ko))(\.html)?(\?.*)?$/;
@@ -80,7 +82,7 @@ function dictPreload(): Plugin {
           if (m) (map[m[1]] ??= {})[m[2]] = `./${f}`;
         }
         const code = `(function(){try{var m=${JSON.stringify(map)},g=${JSON.stringify(groups.split(/\s+/))},u=/\\.(zh|ja|ko)(?:\\.html)?$/.exec(location.pathname),q=new URLSearchParams(location.search).get('lang'),l=u?u[1]:q==='en'||m[q]?q:null;if(!l)try{var s=localStorage.getItem('tb-lang');if(s==='en'||m[s])l=s}catch(e){}if(!l)for(var n=navigator.languages||[navigator.language],i=0;i<n.length&&!l;i++){var p=(n[i]||'').toLowerCase().split('-')[0];if(p==='en'||m[p])l=p}var d=m[l];if(d)g.forEach(function(k){if(!d[k])return;var e=document.createElement('link');e.rel='modulepreload';e.crossOrigin='';e.href=d[k];document.head.appendChild(e)})}catch(e){}})()`;
-        return { html, tags: [{ tag: 'script', children: code, injectTo: 'head-prepend' }] };
+        return { html, tags: [{ tag: 'script', children: code, injectTo: 'head' }] };
       },
     },
   };
@@ -97,9 +99,14 @@ function assetHashes(): Plugin {
       if (!existsSync(file)) return html;
       const map = JSON.parse(readFileSync(file, 'utf8')) as Record<string, string>;
       const css = map['fonts/fonts.css'];
+      // S-04: preload the Latin text slice every page paints first, so the font swap lands before or near first paint (less CLS).
+      const fonts = fileURLToPath(new URL('./public/fonts/', import.meta.url));
+      const latin = existsSync(fonts) ? readdirSync(fonts).find((f) => /^tb-sans-sc-latin\.\w+\.woff2$/.test(f)) : undefined;
+      const pre = (d: string) => (latin ? `\n    <link rel="preload" as="font" type="font/woff2" crossorigin href="${d}/fonts/${latin}" />` : '');
       return {
-        html: css ? html.replace(/href="((?:\.\.?)?\/fonts\/fonts\.css)"/g, `href="$1?v=${css}"`) : html,
-        tags: [{ tag: 'script', children: `window.__TB_ASSETS__=${JSON.stringify(map)}`, injectTo: 'head-prepend' }],
+        html: css ? html.replace(/href="((?:\.\.?)?)\/fonts\/fonts\.css"( \/)?>/g, (m, d, end) => `href="${d}/fonts/fonts.css?v=${css}"${end ?? ''}>${pre(d)}`) : html,
+        // 'head', not 'head-prepend': <meta charset> must stay within the first 1024 bytes (Lighthouse best practices).
+        tags: [{ tag: 'script', children: `window.__TB_ASSETS__=${JSON.stringify(map)}`, injectTo: 'head' }],
       };
     } },
   };

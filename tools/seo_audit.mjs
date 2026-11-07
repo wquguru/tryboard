@@ -60,6 +60,8 @@ for (const [file, html] of pages) {
   let summary = `title ${title.length}`;
   if (info.redirect && !info.noindex) errs.push('redirect page without robots noindex');
   if (!info.indexable && !info.noindex && !info.redirect) errs.push('no canonical and not noindex');
+  // S-04: the 404 page answers at any URL, so it must never be indexed (it is exempt from canonical / hreflang).
+  if (rel === '404.html' && (!info.noindex || info.indexable)) errs.push('404 page must be noindex without a canonical');
   if (info.indexable) {
     const desc = meta(html, 'description') ?? '';
     if (desc.length < 50 || desc.length > 160) errs.push(`description ${desc.length} chars (50-160)`);

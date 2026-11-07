@@ -905,7 +905,7 @@ export function App() {
     p && (
       <a id="go" href={go} className={cn('flex flex-col items-center justify-center rounded-xl bg-accent-strong text-on-accent hover:opacity-90', cls)}>
         <span className="text-[16px] font-bold">{t('Start building with this →')}</span>
-        <span className="text-[12px] opacity-90">{t('Go to shopping, list filled in')}</span>
+        <span className="text-[12px]">{t('Go to shopping, list filled in')}</span>
       </a>
     );
   const next = p && (

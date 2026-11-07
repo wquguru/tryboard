@@ -1,8 +1,8 @@
 // PLAN S-01 / S-02: build-time first screen and SEO head tags for home, select (one file per language) and the lab.
 // Runs after `vite build`: rewrites web/dist/{index,select,app}.html, writes index.zh.html ... select.ko.html (copy.json).
 
-// Home and select render from the real React components (react-dom/server via Vite's SSR loader); the client keeps
-// createRoot, which replaces them (hydrateRoot would report mismatches for dark-theme or non-English visitors).
+// Home and select render from the real React components (react-dom/server via Vite's SSR loader). Home hydrates them
+// when the visitor's language matches (S-04, web/src/ui/mount.ts); select keeps createRoot (its phone layout differs).
 
 // The lab cannot render outside a browser (wasm, three.js), so it gets a short static block from copy.json instead.
 import fs from 'node:fs';
@@ -131,6 +131,21 @@ const hideScript = (always) =>
     ? `<script>document.documentElement.setAttribute('data-pr-hide','')</script>`
     : `<script>(function(){var L=['en','zh','ja','ko'],l=null;try{l=new URLSearchParams(location.search).get('lang')}catch(e){}if(L.indexOf(l)<0){l=null;try{l=localStorage.getItem('tb-lang')}catch(e){}}if(L.indexOf(l)<0){l='en';for(var n=navigator.languages||[navigator.language],i=0;i<n.length;i++){var p=(n[i]||'').toLowerCase().split('-')[0];if(L.indexOf(p)>=0){l=p;break}}}if(l!=='en')document.documentElement.setAttribute('data-pr-hide','')})()</script>`;
 
+/** Home only (PLAN S-04): start the app after the first paint. main.tsx hydrates the prerendered markup, so the text painted
+ *  from HTML + CSS stays the LCP element; the module preloads are added at the same moment so imports still load in parallel. */
+function deferEntry(html) {
+  const entry = html.match(/<script type="module" crossorigin src="([^"]+)"><\/script>/);
+  if (!entry) throw new Error('module entry script not found');
+  const pre = [...html.matchAll(/\s*<link rel="modulepreload" crossorigin href="([^"]+)">/g)];
+  for (const m of pre) html = html.replace(m[0], '');
+  // R-20's dictionary preload (vite.config.ts dictPreload) moves along with them.
+  const dict = html.match(/<script>(\(function\(\)\{try\{var m=.*?)<\/script>/);
+  if (dict) html = html.replace(dict[0], '');
+  // rAF + task = after the first frame; the timeout covers background tabs, where rAF does not fire.
+  const js = `(function(){var d=0;function go(){if(d)return;d=1;${dict ? dict[1] + ';' : ''}${JSON.stringify(pre.map((m) => m[1]))}.forEach(function(h){var l=document.createElement('link');l.rel='modulepreload';l.crossOrigin='';l.href=h;document.head.appendChild(l)});import(${JSON.stringify(entry[1])})}requestAnimationFrame(function(){setTimeout(go)});setTimeout(go,1000)})()`;
+  return html.replace(entry[0], `<script>${js}</script>`);
+}
+
 /** hreflang set shared by every language version of a page: each version, plus x-default on English. */
 const alternates = (base) =>
   [...LOCS.map((l) => [HTML_LANG[l], canonical(fileBase(base, l))]), ['x-default', canonical(base)]]
@@ -158,6 +173,7 @@ function rewrite(base, body, template, loc = 'en') {
   const hide = loc === 'en' ? `<style>html[data-pr-hide] #root>[data-pr]{visibility:hidden}</style>\n    ${hideScript(base === 'app')}\n    ` : '';
   const alt = base === 'app' ? '' : `${alternates(base)}\n    `;
   html = html.replace('</head>', `  ${alt}${hide}<script type="application/ld+json">${ld}</script>\n  </head>`);
+  if (base === 'index') html = deferEntry(html);
   fs.writeFileSync(file, html);
   const text = body.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
   console.log(`[prerender] ${name}.html: ${body.length} bytes markup, ${text.length} chars text`);
@@ -174,3 +190,7 @@ for (const loc of LOCS) {
   }
 }
 rewrite('app', labBlock(), tpl('app'));
+
+// S-04: Pages serves 404.html at whatever path was asked for, so Vite's relative asset URLs must become root-absolute.
+const nf = path.join(dist, '404.html');
+if (fs.existsSync(nf)) fs.writeFileSync(nf, fs.readFileSync(nf, 'utf8').replace(/(href|src)="\.\/(?!\/)/g, '$1="/'));

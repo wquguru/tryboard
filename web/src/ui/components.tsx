@@ -1,6 +1,6 @@
 // shadcn-style base components (modelled on shadcn/ui, MIT; rewritten to DESIGN §2, not copied).
 // Interactive parts use Radix primitives so keyboard, focus and aria state come for free.
-import { useEffect, useState, type ComponentProps } from 'react';
+import { useSyncExternalStore, type ComponentProps } from 'react';
 import { cva, type VariantProps } from 'class-variance-authority';
 import { Checkbox as RCheckbox, Collapsible as RCollapsible, Slot, Toggle } from 'radix-ui';
 import { cn } from './cn';
@@ -99,14 +99,16 @@ export const Table = ({ className, ...p }: ComponentProps<'table'>) => (
   <table className={cn('w-full border-collapse text-[13px] [&_td]:border-b [&_td]:border-line [&_td]:px-2 [&_td]:py-1.5 [&_td]:align-top [&_th]:border-b [&_th]:border-line [&_th]:px-2 [&_th]:py-1.5 [&_th]:text-left [&_th]:font-medium [&_th]:text-muted', className)} {...p} />
 );
 
+const subTheme = (f: () => void) => {
+  const off = onTheme(f);
+  return () => void off();
+};
+
 /** Light / dark toggle; same storage as the old pages' themeToggle(). */
 export function ThemeToggle({ className }: { className?: string }) {
   initTheme();
-  const [dark, setDark] = useState(currentTheme() === 'dark');
-  useEffect(() => {
-    const off = onTheme((th) => setDark(th === 'dark'));
-    return () => void off();
-  }, []);
+  // Server snapshot = light, as prerendered (S-04): hydration matches, then React switches to the real theme.
+  const dark = useSyncExternalStore(subTheme, () => currentTheme() === 'dark', () => false);
   const title = dark ? t('Switch to light') : t('Switch to dark');
   return (
     <Button size="sm" className={cn('theme-btn size-8 flex-none px-0', className)} title={title} aria-label={title} aria-pressed={dark} onClick={() => setTheme(dark ? 'light' : 'dark')}>
