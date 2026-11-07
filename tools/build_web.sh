@@ -103,5 +103,7 @@ if [ "${1:-}" != "--no-vite" ]; then
   node "$ROOT/tools/webtest/og.mjs"
   # S-01: sitemap.xml / robots.txt from the built pages, then the SEO gate (any violation exits 2 and stops the build)
   node "$ROOT/tools/seo/sitemap.mjs"
+  # S-05: llms.txt / llms-full.txt for AI search, from the same built pages
+  node "$ROOT/tools/seo/llms.mjs"
   node "$ROOT/tools/seo_audit.mjs"
 fi

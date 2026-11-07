@@ -3,18 +3,18 @@
     "pages": {
       "index": {
         "title": "ESP32 Simulator Online · Run Real Firmware Free | TryBoard",
-        "description": "Run your real ESP32-C3, ESP32-S3 or ESP32 firmware in the browser, wire parts on a 3D breadboard and learn what to buy. Free, no sign-up."
+        "description": "Free ESP32 simulator online: run your Arduino or ESP-IDF firmware for ESP32-C3, ESP32-S3 or ESP32 on a 3D breadboard and learn what to buy. Start now."
       },
       "select": {
         "title": "Pick an ESP32 Board for Your Project | TryBoard",
-        "description": "Describe your project and get an ESP32 chip, board, parts list, pin map and power estimate, each marked simulated, estimated or needs hardware.",
+        "description": "Describe your project and get an ESP32 chip, board, parts list, pin map and power estimate, each marked simulated, estimated or needs hardware. Free.",
         "crumb": "Pick a board"
       },
       "app": {
-        "title": "ESP32 Lab · Run Firmware on a 3D Breadboard | TryBoard",
-        "description": "Drop in the flash.bin from ESP-IDF or Arduino, wire LEDs, sensors and displays on a 3D breadboard and watch the same binary run in your browser.",
+        "title": "ESP32 Emulator Online · Lab on a 3D Breadboard | TryBoard",
+        "description": "Online ESP32 emulator: load the flash.bin from Arduino or ESP-IDF, wire LEDs, sensors and displays on a 3D breadboard and watch it run. Free, no sign-up.",
         "crumb": "Lab",
-        "h1": "TryBoard lab: run ESP32 firmware on a 3D breadboard",
+        "h1": "ESP32 emulator online: run your firmware on a 3D breadboard",
         "intro": [
           "The lab boots the flash.bin your ESP-IDF or Arduino build produced on an instruction-level ESP32-C3, ESP32-S3 or classic ESP32 core, wired to LEDs, buttons, sensors and displays on a 3D breadboard.",
           "Every project walks through four steps: shop for parts, run the firmware against checkpoints, fit it in a case and preview the finished product. Each result is labelled simulated, behavioural, estimated or needs hardware."
@@ -49,12 +49,12 @@
         {
           "name": "ESP32-S3",
           "core": "Xtensa LX7, dual core, PSRAM",
-          "text": "The same peripherals as the C3 apart from BLE, plus USB HID keyboard and CDC serial, pulse-counter encoders, IMUs, touch panels and round or AMOLED displays."
+          "text": "Everything the C3 has, BLE included, plus a second core, octal PSRAM, USB HID keyboard and CDC serial, pulse-counter encoders, IMUs, touch panels and round or AMOLED displays."
         },
         {
           "name": "ESP32",
           "core": "Xtensa LX6, dual core",
-          "text": "GPIO, UART, PWM and I2C with virtual displays and sensors. Wi-Fi starts but does not connect yet; ADC, RMT, SPI and BLE are not modelled on this chip."
+          "text": "GPIO, UART, PWM, I2C displays and sensors, ADC1, RMT (WS2812 strips, NEC infrared), SPI LCDs, I2S audio, quad PSRAM, Wi-Fi with HTTP on open and WPA2 networks, and BLE (behavioural model). The DAC, Hall sensor and classic Bluetooth are not modelled."
         }
       ],
       "faqTitle": "Frequently asked questions",
@@ -94,7 +94,7 @@
       },
       "select": {
         "title": "ESP32 选板助手：按项目推荐芯片、开发板和零件 | TryBoard",
-        "description": "说说你想做的项目，得到推荐的 ESP32 芯片、开发板、零件清单、引脚分配和功耗估算，每一项都标明是仿真验证、估算还是必须上真机。",
+        "description": "说说你想做的项目，得到推荐的 ESP32 芯片、开发板、零件清单、引脚分配和功耗估算，每一项都标明是仿真验证、估算还是必须上真机。免费使用。",
         "crumb": "选板"
       }
     },
@@ -108,12 +108,12 @@
         {
           "name": "ESP32-S3",
           "core": "Xtensa LX7 双核，带 PSRAM",
-          "text": "除 BLE 外与 C3 相同的外设，另有 USB HID 键盘和 CDC 串口、脉冲计数编码器、IMU、触摸屏，以及圆形屏和 AMOLED 屏。"
+          "text": "具备 C3 的全部外设（包括 BLE），另有双核、八线 PSRAM、USB HID 键盘和 CDC 串口、脉冲计数编码器、IMU、触摸屏，以及圆形屏和 AMOLED 屏。"
         },
         {
           "name": "ESP32",
           "core": "Xtensa LX6 双核",
-          "text": "GPIO、UART、PWM 和 I2C，可接虚拟显示屏和传感器。Wi-Fi 能启动但暂时连不上网；这颗芯片上还没有 ADC、RMT、SPI 和 BLE 模型。"
+          "text": "GPIO、UART、PWM、I2C 显示屏和传感器、ADC1、RMT（WS2812 灯带、NEC 红外）、SPI 液晶屏、I2S 音频、四线 PSRAM；Wi-Fi 可连开放和 WPA2 网络跑 HTTP；BLE 为行为模拟。DAC、霍尔传感器和经典蓝牙没有建模。"
         }
       ],
       "faq": [
@@ -147,12 +147,12 @@
   "ja": {
     "pages": {
       "index": {
-        "title": "ESP32 オンラインシミュレーター｜実機ファームを無料で実行",
+        "title": "ESP32 オンラインシミュレーター｜実機ファームを無料で実行 | TryBoard",
         "description": "ブラウザーで動く ESP32 シミュレーター。ESP32-C3・ESP32-S3・ESP32 用にビルドした本物のファームウェアを実行し、3D ブレッドボードで配線して、買う前に必要なボードと部品がわかります。無料・登録不要。"
       },
       "select": {
         "title": "ESP32 ボード選び｜作りたいものからチップと部品を提案 | TryBoard",
-        "description": "作りたいものを選ぶと、ESP32 のチップ、ボード、部品リスト、ピン割り当て、消費電力の見積もりを提案。それぞれシミュレーション検証・推定・実機が必要のどれかを明示します。",
+        "description": "作りたいものを選ぶと、ESP32 のチップ、ボード、部品リスト、ピン割り当て、消費電力の見積もりを提案。それぞれシミュレーション検証・推定・実機が必要のどれかを明示します。無料で使えます。",
         "crumb": "ボード選び"
       }
     },
@@ -166,12 +166,12 @@
         {
           "name": "ESP32-S3",
           "core": "Xtensa LX7 デュアルコア、PSRAM 搭載",
-          "text": "BLE 以外は C3 と同じ周辺機能に加え、USB HID キーボードと CDC シリアル、パルスカウンターのエンコーダー、IMU、タッチパネル、丸型ディスプレイや AMOLED ディスプレイに対応。"
+          "text": "C3 と同じ周辺機能（BLE を含む）に加え、デュアルコア、オクタル PSRAM、USB HID キーボードと CDC シリアル、パルスカウンターのエンコーダー、IMU、タッチパネル、丸型・AMOLED ディスプレイに対応。"
         },
         {
           "name": "ESP32",
           "core": "Xtensa LX6 デュアルコア",
-          "text": "GPIO、UART、PWM、I2C で仮想ディスプレイとセンサーを使えます。Wi-Fi は起動しますがまだ接続できません。このチップでは ADC、RMT、SPI、BLE はモデル化されていません。"
+          "text": "GPIO、UART、PWM、I2C のディスプレイとセンサー、ADC1、RMT（WS2812 テープ LED、NEC 赤外線）、SPI 液晶、I2S オーディオ、クアッド PSRAM。Wi-Fi はオープンと WPA2 のネットワークで HTTP が動き、BLE は動作モデルです。DAC、ホールセンサー、クラシック Bluetooth はモデル化していません。"
         }
       ],
       "faq": [
@@ -210,7 +210,7 @@
       },
       "select": {
         "title": "ESP32 보드 선택 도우미 · 프로젝트에 맞는 칩과 부품 | TryBoard",
-        "description": "만들고 싶은 프로젝트를 고르면 ESP32 칩, 보드, 부품 목록, 핀 배치, 소비 전력 추정을 알려 드립니다. 항목마다 시뮬레이션 검증, 추정, 실제 보드 필요 중 무엇인지 표시합니다.",
+        "description": "만들고 싶은 프로젝트를 고르면 ESP32 칩, 보드, 부품 목록, 핀 배치, 소비 전력 추정을 알려 드립니다. 항목마다 시뮬레이션 검증, 추정, 실제 보드 필요 중 무엇인지 표시합니다. 무료입니다.",
         "crumb": "보드 선택"
       }
     },
@@ -224,12 +224,12 @@
         {
           "name": "ESP32-S3",
           "core": "Xtensa LX7 듀얼 코어, PSRAM",
-          "text": "BLE를 제외하면 C3와 같은 주변 장치에 더해 USB HID 키보드와 CDC 시리얼, 펄스 카운터 엔코더, IMU, 터치 패널, 원형 및 AMOLED 디스플레이를 지원합니다."
+          "text": "BLE를 포함해 C3와 같은 주변 장치에 더해 듀얼 코어, 옥탈 PSRAM, USB HID 키보드와 CDC 시리얼, 펄스 카운터 엔코더, IMU, 터치 패널, 원형 및 AMOLED 디스플레이를 지원합니다."
         },
         {
           "name": "ESP32",
           "core": "Xtensa LX6 듀얼 코어",
-          "text": "GPIO, UART, PWM, I2C로 가상 디스플레이와 센서를 쓸 수 있습니다. Wi-Fi는 시작되지만 아직 연결되지 않으며, 이 칩에서는 ADC, RMT, SPI, BLE가 모델링되어 있지 않습니다."
+          "text": "GPIO, UART, PWM, I2C 디스플레이와 센서, ADC1, RMT(WS2812 LED 스트립, NEC 적외선), SPI LCD, I2S 오디오, 쿼드 PSRAM. Wi-Fi는 개방형·WPA2 네트워크에서 HTTP가 동작하고 BLE는 동작 모델입니다. DAC, 홀 센서, 클래식 Bluetooth는 모델링되어 있지 않습니다."
         }
       ],
       "faq": [

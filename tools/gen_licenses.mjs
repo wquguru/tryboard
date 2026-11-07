@@ -476,7 +476,7 @@ const render = (loc) => {
   return page({
     locale: loc,
     base: 'licenses',
-    title: T('Licenses & credits · TryBoard'),
+    title: T('Licenses & Credits · TryBoard'),
     description: T('Open-source software, chip ROM, firmware components, fonts and 3D assets used by TryBoard, with their licenses, full notices and SPDX bill of materials.'),
     css: './src/licenses/licenses.css',
     label: T('Licenses & credits'),

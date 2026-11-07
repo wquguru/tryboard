@@ -6,7 +6,7 @@ const d: Dict = {
   // Shell
   "TryBoard · Run ESP32 firmware in the browser, Arduino-compatible.": "TryBoard · 브라우저에서 ESP32 펌웨어 실행, Arduino 호환.",
   // Changelog
-  "Changelog · What's new in TryBoard": "업데이트 내역 · TryBoard 새 기능",
+  "Changelog · What's New in TryBoard": "업데이트 내역 · TryBoard 새 기능",
   "What's new in TryBoard": "TryBoard 새 기능",
   "New boards, parts and lab tools, newest first. Every entry links to the page where you can try it in your browser — no board needed.": "새 보드, 부품, 실험대 도구를 최신순으로 소개합니다. 항목마다 브라우저에서 바로 해 볼 수 있는 페이지로 연결되며 보드는 필요 없습니다.",
   "New boards, parts and lab tools in TryBoard, the browser ESP32 simulator, newest first. Every entry links to a page where you can try it without a board.": "브라우저 ESP32 시뮬레이터 TryBoard의 새 보드, 부품, 실험대 도구를 최신순으로 소개합니다. 항목마다 보드 없이 해 볼 수 있는 페이지로 연결됩니다.",
@@ -27,7 +27,7 @@ const d: Dict = {
   "TryBoard changelog": "TryBoard 업데이트 내역",
   "New boards, parts and lab tools in TryBoard, newest first.": "TryBoard의 새 보드, 부품, 실험대 도구를 최신순으로 소개합니다.",
   // Licenses
-  "Licenses & credits · TryBoard": "라이선스 및 크레딧 · TryBoard",
+  "Licenses & Credits · TryBoard": "라이선스 및 크레딧 · TryBoard",
   "Open-source software, chip ROM, firmware components, fonts and 3D assets used by TryBoard, with their licenses, full notices and SPDX bill of materials.": "TryBoard가 사용하는 오픈 소스 소프트웨어, 칩 ROM, 펌웨어 구성 요소, 글꼴, 3D 에셋과 그 라이선스입니다. 전체 제3자 고지와 SPDX 자재 명세서를 내려받을 수 있습니다.",
   "Updated {date}": "{date} 업데이트",
   "TryBoard itself": "TryBoard 자체",

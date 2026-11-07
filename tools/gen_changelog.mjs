@@ -199,7 +199,7 @@ function renderHtml(loc) {
         </div>
       </div>
     </main>`;
-  const title = T("Changelog · What's new in TryBoard");
+  const title = T("Changelog · What's New in TryBoard");
   const description = T('New boards, parts and lab tools in TryBoard, the browser ESP32 simulator, newest first. Every entry links to a page where you can try it without a board.');
   const url = absUrl('changelog', loc);
   const ld = { '@context': 'https://schema.org', '@type': 'CollectionPage', name: title, url, inLanguage: htmlLang(loc), description, dateModified: newest, isPartOf: { '@type': 'WebSite', name: 'TryBoard', url: `${SITE}/` } };

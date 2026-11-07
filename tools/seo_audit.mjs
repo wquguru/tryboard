@@ -17,6 +17,8 @@ for (const b of ['index', 'select']) for (const l of ['zh', 'ja', 'ko']) MIN_TEX
 const TOPIC = /^(projects|chips)(\/|\.|$)/;
 const TOPIC_TEXT = 300;
 const titles = new Map();
+// CJK symbols and full-width forms (、。「」（），：！？ and friends); ″ × ° are outside these blocks on purpose.
+const FULLWIDTH = /[　-〿！-｠]/;
 
 const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(d, e.name)) : e.name.endsWith('.html') ? [path.join(d, e.name)] : []));
 const decode = (s) => s.replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
@@ -100,6 +102,11 @@ for (const [file, html] of pages) {
       if ([...title].length > tMax) errs.push(`title ${[...title].length} chars (topic page max ${tMax})`);
       if ([...desc].length > dMax) errs.push(`description ${[...desc].length} chars (topic page max ${dMax})`);
     }
+    // S-05: English snippets must not carry CJK full-width punctuation (catalog names once leaked "（，）" into them).
+    if ((lang ?? '').startsWith('en')) {
+      const h1Text = decode((html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)?.[1] ?? '').replace(/<[^>]+>/g, ''));
+      for (const [k, v] of [['title', title], ['description', desc], ['h1', h1Text]]) if (FULLWIDTH.test(v)) errs.push(`${k} has full-width punctuation: ${v.match(FULLWIDTH)[0]}`);
+    }
     // The URL suffix names the language (S-02 / S-03): /x.zh must be zh-*, an unsuffixed page English.
     const want = posix.match(/\.(zh|ja|ko)\.html$/)?.[1] ?? 'en';
     if (!(lang ?? '').startsWith(want)) errs.push(`<html lang="${lang}"> but the address is ${want}`);
@@ -140,6 +147,23 @@ if (!/^Disallow: \/embed$/m.test(robots)) smErr.push('robots.txt lacks Disallow:
 if (!robots.includes(`Sitemap: ${SITE}/sitemap.xml`)) smErr.push('robots.txt lacks the Sitemap line');
 console.log(`${smErr.length ? 'FAIL' : 'PASS'} sitemap.xml          ${locs.length} URLs${smErr.length ? `\n     - ${smErr.join('\n     - ')}` : ''}`);
 bad += smErr.length;
+
+// S-05: llms.txt exists and every page it links to is in the sitemap (other .txt / .xml links are files, not pages).
+const llErr = [];
+const llPath = path.join(dist, 'llms.txt');
+const ll = fs.existsSync(llPath) ? fs.readFileSync(llPath, 'utf8') : '';
+if (!ll) llErr.push('llms.txt missing');
+else if (!/^# \S/.test(ll) || !/^> \S/m.test(ll)) llErr.push('llms.txt lacks the "# name" / "> summary" header');
+if (!fs.existsSync(path.join(dist, 'llms-full.txt'))) llErr.push('llms-full.txt missing');
+const llLinks = [...ll.matchAll(/\]\((https?:[^)\s]+)\)/g)].map((m) => m[1]);
+for (const l of llLinks) {
+  if (!l.startsWith(`${SITE}/`)) llErr.push(`llms.txt links off-site: ${l}`);
+  else if (/\.(txt|xml)$/.test(l)) {
+    if (!fs.existsSync(path.join(dist, new URL(l).pathname))) llErr.push(`llms.txt links a missing file: ${l}`);
+  } else if (!locs.includes(l)) llErr.push(`llms.txt link not in sitemap: ${l}`);
+}
+console.log(`${llErr.length ? 'FAIL' : 'PASS'} llms.txt             ${llLinks.length} links${llErr.length ? `\n     - ${llErr.join('\n     - ')}` : ''}`);
+bad += llErr.length;
 
 console.log(`[seo_audit] ${pages.size} pages, ${bad} violation(s)`);
 process.exit(bad ? 2 : 0);

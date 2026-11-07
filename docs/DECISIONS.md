@@ -2174,3 +2174,15 @@
 - 决定：真 404：topics.mjs 生成 `404.html`（英文 + 四语首页链接，noindex，无 canonical / hreflang / 语言切换），Pages 有根目录 404.html 时对未知路径返回 404 而不是 SPA 回退 200；因为它在任意深度路径下返回，prerender 把 Vite 产出的 `./` 资源路径改成 `/`；seo_audit 要求它 noindex。合法路由（90 个构建页、/app?work=…、_redirects）全部验证不受影响。
 - 未做：`/select` 仍 createRoot（`useMobile()` 用 matchMedia 在手机上渲染另一棵树，hydrate 必然不匹配），移动端 LCP 2.9 s 未达 2.5 s 目标（性能分 91）。要达标需把选型页手机 / 桌面布局改成纯 CSS 响应式，属于界面重构，留待后续。
 - 备选：首页也保持 createRoot 只推迟入口（LCP 不降，否决）；内联关键 CSS（首屏 CSS 已小，收益不及 LCP 根因，未做）；404 用四语各一页（Pages 只认一个 404.html，否决）。
+
+## 2026-11-06 S-05：文案与 AI 搜索
+
+- 决定：英文页里的全角标点从源头改，不在输出时替换。零件名英文 key `0.96″ OLED（SSD1306，I2C，128×64）` 等改成半角括号，zh / ja / ko 词典加新 key（中文保留全角，日文用「、」）；Changelog / Licenses 标题 key 同样改名并四语同步。原因：英文字符串就是 key，替换输出会让 key 与显示不一致，词典也找不到。
+- 决定：Title Case 只用于英文 `<title>`（`tools/seo/topics.mjs` 的 `titleCase`：只把小写首字母变大写，a / and / with 等虚词保持小写，型号 ESP32-S3 / Wi-Fi 不受影响）；H1 保持句子大小写，与站内其他标题一致。
+- 决定：首页芯片卡片按 docs/STATUS.md 重写（S3 含 BLE；经典 ESP32 有 Wi-Fi、ADC1、RMT、SPI、I2S、PSRAM、BLE 行为模型，只缺 DAC、霍尔、经典蓝牙），旧文案说经典 ESP32 没有 Wi-Fi / ADC / RMT / SPI / BLE 是错的。
+- 决定：关键词分工：首页 "ESP32 simulator online"、/app "ESP32 emulator online"、/select H1 新 key "ESP32 board advisor"（页头副标题仍是 "Board advisor"），专题页沿用 S-03 的芯片 + 型号标题。不写竞品名。日文首页标题补 "| TryBoard" 与其他语言一致。
+- 决定：描述的 CTA 用候选列表实现：topics.json 项目页描述候选在纯简介前加短 CTA（"Try it free in your browser." / "Try it free."），按长度上限取第一条放得下的，放不下才退回纯简介（amoclock 英文简介 154 字，仍无 CTA）。
+- 决定：`/llms.txt`（llmstxt.org 格式）与 `/llms-full.txt` 由 `tools/seo/llms.mjs` 在 sitemap 之后从已构建的 dist 页面生成，摘要和事实来自 topics.json `en.llms` 与 copy.json FAQ，不另写一份文案；llms-full 只收英文作品 / 芯片页正文（其他语言靠 llms.txt 的语言入口链接）。robots.txt 不加 AI 爬虫限制。
+- 决定：seo_audit 新增：英文页 title / description / H1 不得含全角标点（U+3000–303F、U+FF01–FF60）；llms.txt 必须存在、格式正确、llms-full.txt 存在、所有链接在站内且页面链接都在 sitemap。
+- 未做：zh / ja / ko 文案未经母语者审校；`/select` LCP 2.9 s 仍是 S-04 遗留；未部署，生产 smoke 待人。
+- 备选：输出阶段统一把全角标点换成半角（会改到中文专有写法，且 key 不一致，否决）；英文 H1 也用 Title Case（与站内句子大小写风格冲突，否决）；手写 llms.txt（与页面文案两份来源，易过时，否决）。

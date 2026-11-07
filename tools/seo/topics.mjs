@@ -33,6 +33,9 @@ const ld = (o) => `\n    <script type="application/ld+json">${JSON.stringify({ '
 const listOf = (C, xs) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(C.list.sep)}${C.list.last}${xs.at(-1)}`);
 const stop = (C, s) => (/[.。!?！？]$/.test(s) ? s : s + C.list.period);
 const faqLd = (faq) => ld({ '@type': 'FAQPage', mainEntity: faq.map(({ q, a }) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) });
+// English titles use Title Case (S-05); only lowercase initials change, so ESP32-S3, BME280 or Wi-Fi stay intact.
+const SMALL = new Set(['a', 'an', 'the', 'and', 'or', 'with', 'in', 'on', 'for', 'to', 'of', 'by', 'at', 'via']);
+const titleCase = (s) => s.split(' ').map((w, i) => (i > 0 && SMALL.has(w) ? w : w.replace(/^[a-z]/, (c) => c.toUpperCase()))).join(' ');
 // First candidate that fits the cap: a long, specific title or snippet where room allows, a shorter one otherwise.
 const fit = (cands, max, what, min = 10) => {
   const ok = cands.find((c) => len(c) <= max && len(c) >= min);
@@ -69,9 +72,13 @@ function projectPage(loc, p) {
   const boardName = tr(loc, board.name);
   const blurb = tr(loc, w.card.blurb);
   const L = LIMIT(loc);
-  const h1 = fill(C.project.h1, { chip: chipName, name, parts: meta.tags.join(C.list.sep) });
+  // After the chip name a leading article reads oddly ("ESP32-S3 The little figure…"), so English drops it there.
+  const short = loc === 'en' ? name.replace(/^The /, '') : name;
+  const h1 = fill(C.project.h1, { chip: chipName, name: short, parts: listOf(C, meta.tags) });
   const title = fit(
-    [h1, fill(C.project.h1, { chip: chipName, name, parts: meta.tags[0] }), fill(C.project.h1Bare, { chip: chipName, name }), name].map((s) => `${s} | TryBoard`),
+    [h1, fill(C.project.h1, { chip: chipName, name: short, parts: meta.tags[0] }), fill(C.project.h1Bare, { chip: chipName, name: short }), name].map(
+      (s) => `${loc === 'en' ? titleCase(s) : s} | TryBoard`,
+    ),
     L.title,
     `${loc} title for ${t.id}`,
   );

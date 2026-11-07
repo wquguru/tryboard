@@ -788,7 +788,7 @@ export const PARTS: Part[] = [
   // ───────── Displays ─────────
   P({
     id: 'ssd1306',
-    name: '0.96″ OLED（SSD1306，I2C，128×64）',
+    name: '0.96″ OLED (SSD1306, I2C, 128×64)',
     kind: 'display',
     model: 'SSD1306 0.96″ 4-pin I2C module',
     pins: [GND(), VCC(), pin('SCL', 'i2c-scl', null, { dir: 'bi' }), pin('SDA', 'i2c-sda', null, { dir: 'bi' })],
@@ -806,7 +806,7 @@ export const PARTS: Part[] = [
   }),
   P({
     id: 'sh1106',
-    name: '1.3″ OLED（SH1106，I2C，128×64）',
+    name: '1.3″ OLED (SH1106, I2C, 128×64)',
     kind: 'display',
     model: 'SH1106 1.3″ 4-pin I2C module',
     pins: [VCC(), GND(), pin('SCL', 'i2c-scl', null, { dir: 'bi' }), pin('SDA', 'i2c-sda', null, { dir: 'bi' })],

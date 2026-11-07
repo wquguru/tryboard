@@ -946,7 +946,7 @@ export function App() {
       <div className="flex min-h-screen flex-col pb-[84px]">
         <SiteHeader current={SELECT} subtitle={t('Board advisor')} links={SITE_NAV} />
         <main className="flex flex-1 flex-col gap-3 px-4 pt-4 pb-6">
-          <h1 className="text-[22px] font-bold">{t('Board advisor')}</h1>
+          <h1 className="text-[22px] font-bold">{t('ESP32 board advisor')}</h1>
           {projects}
           <div className="overflow-hidden rounded-xl border border-line bg-surface">
             {sumRow('parts', summaryParts)}
@@ -988,7 +988,7 @@ export function App() {
       <SiteHeader current={SELECT} subtitle={t('Board advisor')} links={SITE_NAV} />
       <main className="grid flex-1 grid-cols-[500px_1fr] max-lg:grid-cols-[420px_1fr]">
         <section aria-label={t('Your project')} className="border-r border-line-soft bg-field/40 px-[26px] py-6">
-          <h1 className="text-[22px] font-bold">{t('Board advisor')}</h1>
+          <h1 className="text-[22px] font-bold">{t('ESP32 board advisor')}</h1>
           <p className="mt-1 mb-5 text-[13px] text-muted">{t('Pick a project, tick parts, answer three questions; the right side tells you which board to buy.')}</p>
           <Lbl id="tpl-label">{t('What do you want to build')}</Lbl>
           {projects}

@@ -6,7 +6,7 @@ const d: Dict = {
   // Shell
   "TryBoard · Run ESP32 firmware in the browser, Arduino-compatible.": "TryBoard · ブラウザで ESP32 ファームウェアを実行、Arduino 互換。",
   // Changelog
-  "Changelog · What's new in TryBoard": "更新履歴 · TryBoard の新機能",
+  "Changelog · What's New in TryBoard": "更新履歴 · TryBoard の新機能",
   "What's new in TryBoard": "TryBoard の新機能",
   "New boards, parts and lab tools, newest first. Every entry links to the page where you can try it in your browser — no board needed.": "新しいボード、部品、実験台ツールを新しい順に紹介します。各項目からブラウザですぐ試せるページへ移動できます。ボードは要りません。",
   "New boards, parts and lab tools in TryBoard, the browser ESP32 simulator, newest first. Every entry links to a page where you can try it without a board.": "ブラウザで動く ESP32 シミュレーター TryBoard の新しいボード、部品、実験台ツールを新しい順に紹介します。各項目からボードなしで試せるページへ移動できます。",
@@ -27,7 +27,7 @@ const d: Dict = {
   "TryBoard changelog": "TryBoard 更新履歴",
   "New boards, parts and lab tools in TryBoard, newest first.": "TryBoard の新しいボード、部品、実験台ツールを新しい順に紹介します。",
   // Licenses
-  "Licenses & credits · TryBoard": "ライセンスとクレジット · TryBoard",
+  "Licenses & Credits · TryBoard": "ライセンスとクレジット · TryBoard",
   "Open-source software, chip ROM, firmware components, fonts and 3D assets used by TryBoard, with their licenses, full notices and SPDX bill of materials.": "TryBoard が使うオープンソースソフトウェア、チップ ROM、ファームウェア部品、フォント、3D 素材とそのライセンス。第三者通知の全文と SPDX 部品表をダウンロードできます。",
   "Updated {date}": "{date} 更新",
   "TryBoard itself": "TryBoard 本体",

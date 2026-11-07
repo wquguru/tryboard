@@ -6,7 +6,7 @@ const d: Dict = {
   // Shell
   "TryBoard · Run ESP32 firmware in the browser, Arduino-compatible.": "试板 TryBoard · 在浏览器里跑 ESP32 固件，兼容 Arduino。",
   // Changelog
-  "Changelog · What's new in TryBoard": "更新日志 · 试板 TryBoard 新功能",
+  "Changelog · What's New in TryBoard": "更新日志 · 试板 TryBoard 新功能",
   "What's new in TryBoard": "TryBoard 有什么新东西",
   "New boards, parts and lab tools, newest first. Every entry links to the page where you can try it in your browser — no board needed.": "新板子、新零件和实验台工具，最新的在前。每一条都链到能在浏览器里直接试的页面，不用买板。",
   "New boards, parts and lab tools in TryBoard, the browser ESP32 simulator, newest first. Every entry links to a page where you can try it without a board.": "浏览器 ESP32 模拟器 TryBoard 的新板子、新零件和实验台工具，最新的在前。每一条都链到不用买板就能试的页面。",
@@ -27,7 +27,7 @@ const d: Dict = {
   "TryBoard changelog": "试板 TryBoard 更新日志",
   "New boards, parts and lab tools in TryBoard, newest first.": "TryBoard 的新板子、新零件和实验台工具，最新的在前。",
   // Licenses
-  "Licenses & credits · TryBoard": "授权与致谢 · 试板 TryBoard",
+  "Licenses & Credits · TryBoard": "授权与致谢 · 试板 TryBoard",
   "Open-source software, chip ROM, firmware components, fonts and 3D assets used by TryBoard, with their licenses, full notices and SPDX bill of materials.": "TryBoard 用到的开源软件、芯片 ROM、固件组件、字体和 3D 素材及其许可证；可下载完整的第三方声明和 SPDX 物料清单。",
   "Updated {date}": "更新于 {date}",
   "TryBoard itself": "TryBoard 本身",

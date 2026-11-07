@@ -157,6 +157,8 @@
         "{name}: {blurb}. Try it free on a simulated {chip} in your browser, with wiring, parts list and firmware.",
         "{blurb}. Try it free on a simulated {chip} in your browser, with wiring, parts list and firmware.",
         "{blurb}. Try it free on a simulated {chip} in your browser.",
+        "{blurb}. Try it free in your browser.",
+        "{blurb}. Try it free.",
         "{blurb}.",
         "Build the {name} on a simulated {chip}: wiring, parts list and firmware in your browser."
       ],
@@ -292,6 +294,15 @@
       "divider": "via a voltage divider",
       "level-shifter": "via a level shifter",
       "transistor": "via a transistor"
+    },
+    "llms": {
+      "summary": "TryBoard is a free online ESP32 simulator: it runs the real ESP-IDF or Arduino firmware for the ESP32-C3, ESP32-S3 and classic ESP32 instruction by instruction in the browser, on a 3D breadboard, so makers can try a project and learn which board and parts to buy before ordering.",
+      "facts": [
+        1,
+        2,
+        4,
+        0
+      ]
     }
   },
   "zh": {
@@ -360,6 +371,8 @@
         "{name}：{blurb}。在浏览器里用仿真 {chip} 免费试做，附接线表、零件清单和固件。",
         "{blurb}。在浏览器里用仿真 {chip} 免费试做，附接线表、零件清单和固件。",
         "{blurb}。在浏览器里用仿真 {chip} 免费试做。",
+        "{blurb}。在浏览器里免费试试。",
+        "{blurb}。免费试试。",
         "{blurb}。",
         "在浏览器里用仿真 {chip} 做{name}：接线、零件清单和固件。"
       ],
@@ -563,6 +576,8 @@
         "{name}：{blurb}。ブラウザーのシミュレート {chip} で無料で試せます。配線表、部品リスト、ファームウェア付き。",
         "{blurb}。ブラウザーのシミュレート {chip} で無料で試せます。配線表、部品リスト、ファームウェア付き。",
         "{blurb}。ブラウザーのシミュレート {chip} で無料で試せます。",
+        "{blurb}。ブラウザーで無料で試せます。",
+        "{blurb}。無料で試せます。",
         "{blurb}。",
         "ブラウザーのシミュレート {chip} で{name}を作る：配線、部品リスト、ファームウェア。"
       ],
@@ -766,6 +781,8 @@
         "{name}: {blurb}. 브라우저의 시뮬레이션 {chip}에서 무료로 해 보세요. 배선표, 부품 목록, 펌웨어 포함.",
         "{blurb}. 브라우저의 시뮬레이션 {chip}에서 무료로 해 보세요. 배선표, 부품 목록, 펌웨어 포함.",
         "{blurb}. 브라우저의 시뮬레이션 {chip}에서 무료로 해 보세요.",
+        "{blurb}. 브라우저에서 무료로 해 보세요.",
+        "{blurb}. 무료로 해 보세요.",
         "{blurb}.",
         "브라우저의 시뮬레이션 {chip}에서 {name} 만들기: 배선, 부품 목록, 펌웨어."
       ],

@@ -258,6 +258,8 @@ const d: Dict = {
   "Dupont wires male-to-male 20 cm (40 pcs)": "점퍼선 수-수 20 cm(40개)",
   "EC11 encoder with pull-up resistors": "EC11 엔코더와 풀업 저항",
   "EC11 rotary encoder module (KY-040 style)": "EC11 로터리 엔코더 모듈(KY-040 계열)",
+  "0.96″ OLED (SSD1306, I2C, 128×64)": "0.96″ OLED(SSD1306, I2C, 128×64)",
+  "1.3″ OLED (SH1106, I2C, 128×64)": "1.3″ OLED(SH1106, I2C, 128×64)",
   "ESP32-C3-DevKitM-1 (module ESP32-C3-MINI-1, 4 MB in-package flash)": "ESP32-C3-DevKitM-1(모듈 ESP32-C3-MINI-1, 4 MB 내장 flash)",
   "ESP32-DevKitC V4 (WROOM-32E)": "ESP32-DevKitC V4 (WROOM-32E)",
   "ESP32-DevKitC V4 (module ESP32-WROOM-32E, 4 MB flash, CP2102 USB-UART)": "ESP32-DevKitC V4(모듈 ESP32-WROOM-32E, 4 MB flash, CP2102 USB-UART)",

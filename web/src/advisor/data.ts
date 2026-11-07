@@ -104,7 +104,7 @@ export const CHIPS: Chip[] = [
     },
     power: { txPeak: 240, rx: 100, modemSleep: 30, lightSleepUA: 800, deepSleepUA: 10 },
     notes: ['The only model with Classic Bluetooth (A2DP speakers, SPP serial)', 'No native USB; the board relies on a CH340 / CP2102 USB-serial chip', 'The most tutorials, but new projects usually prefer S3 / C3 / C6'],
-    // C-05: GPIO, LEDC, I2C and Wi-Fi (join AP, WPA2, HTTP) run; RMT, SPI, ADC, I2S, Bluetooth etc. have no model
+    // STATUS: Wi-Fi, ADC1, RMT, SPI, I2S, PSRAM and BLE (behavioural) run; DAC, Hall sensor and classic Bluetooth have no model
     simulated: 'partial',
   },
   {

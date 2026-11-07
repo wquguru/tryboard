@@ -219,6 +219,7 @@ const d: Dict = {
   "Battery powered": "電池で動かす",
   "Battery powered?": "電池で動かしますか？",
   "Board advisor": "ボード選び",
+  "ESP32 board advisor": "ESP32 ボード選び",
   "Brief": "指示書",
   "Brief copied": "指示書をコピーしました",
   "Budget": "予算",
