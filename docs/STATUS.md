@@ -221,6 +221,7 @@ arduino-cli 1.5.1 + esp32 core 3.3.2，FQBN `esp32:esp32:esp32c3`；草图在 `f
 | 接线错误（短路 / 对打 / LED 无电阻 / 5 V 进 GPIO）走网络求解（P2-14） | ✅ | elec 单测 `fault::*`；`tools/elec` 11–17 七个网表与 ngspice-47 误差 0.0000%；网页 wasm `tb_fault` 与命令行 `elec-net` 同一网表对拍（webtest/elec.mjs 5 种错接）；agent-browser 截图 | 估算：GPIO 内阻按数据手册 I_OH / I_OL 推（默认驱动档 33 / 35 Ω），LED 与钳位二极管是 PWL 折线（2% 对照验的是同一折线模型，不是二极管物理）；注入电流 1 mA 门限是经验值；短路要 `?debug=1` 注入跳线，没有手动连跳线的工具 |
 
 ## 网页
+- SEO（PLAN S，2026-11-06）：90 个静态 / 预渲染页 seo_audit 0 违规、sitemap 85 URL、首页移动端 Lighthouse 性能 98 / SEO 100；遗留 /select LCP 2.9 s；本批未跑 tools/accept.sh（core 未改），levels.mjs 因主仓库无 firmware/build 未跑通。
 | 项 | 状态 |
 |---|---|
 | wasm 内核 | ✅ 约 230KB（C3 + S3 两颗芯片），无 import；按镜像头自动选芯片（`tryboard-machine`） |
